@@ -2,7 +2,7 @@
 
 **Superlinear Strong ε-Nets for Three-Dimensional Euclidean Balls and Axis-Parallel Ellipses**
 
-Wenxuan Xiao (Astrmira Tech.), Xu Cao (Astrmira Tech.), and [Wenrui Zhao](mailto:infinite-vector@outlook.com) (Shandong University).
+[Wenxuan Xiao](mailto:w.xiao@astrmira.com) (Astrmira Tech.), [Xu Cao](mailto:x.cao@astrmira.com) (Astrmira Tech.), and [Wenrui Zhao](mailto:infinite-vector@outlook.com) (Shandong University).
 
 [Paper (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Lean theorem map](lean/README.md)
 
