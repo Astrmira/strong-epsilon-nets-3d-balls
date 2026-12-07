@@ -1,0 +1,6 @@
+name = "EpsNets3D"
+version = "0.1.0"
+defaultTargets = ["EpsNets3D"]
+
+[[lean_lib]]
+name = "EpsNets3D"

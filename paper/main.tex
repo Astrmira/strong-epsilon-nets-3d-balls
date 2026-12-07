@@ -1,0 +1,1241 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\fi
+\usepackage[margin=1in,letterpaper]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!65!black,citecolor=green!45!black,urlcolor=blue!65!black]{hyperref}
+
+\emergencystretch=1.5em
+\let\origunderscore\_
+\renewcommand{\_}{\origunderscore\allowbreak}
+\pdfstringdefDisableCommands{\def\_{_}}
+
+
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{openproblem}[theorem]{Open Problem}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Sph}{\mathbb{S}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\VCdim}{\operatorname{VCdim}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\LP}{\mathrm{LP}}
+
+\title{\textbf{Superlinear Strong $\varepsilon$-Nets for Three-Dimensional\\Euclidean Balls and Axis-Parallel Ellipses}}
+
+\author{Wenxuan Xiao\\{\small Astrmira Tech.} \and Xu Cao\\{\small Astrmira Tech.}}
+\hypersetup{pdftitle={Superlinear Strong epsilon-Nets for Three-Dimensional Euclidean Balls and Axis-Parallel Ellipses},pdfauthor={Wenxuan Xiao, Xu Cao}}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $F_{\mathcal F}(\varepsilon)$ be the largest minimum size of a strong $\varepsilon$-net on a finite point set for the range family $\mathcal F$. For bounded open Euclidean balls in $\R^3$, we prove
+\[
+   \liminf_{\varepsilon\downarrow0}
+   \frac{\varepsilon F_{\mathcal B_3}(\varepsilon)}
+        {\ln\ln(1/\varepsilon)} \ge 1 .
+\]
+This improves the linear lower bound recorded in the \emph{Handbook of Discrete and Computational Geometry}. Whether three-dimensional balls require $\Omega(\varepsilon^{-1}\log(1/\varepsilon))$ points remains open.
+
+The construction uses planar points indexed by digit strings. On this sample, an axis-parallel ellipse can select a prescribed digit prefix and an interval of vertical ranks. A single lift to a saddle surface realizes all these ellipse traces by bounded open balls. A probabilistic choice of digits gives the lower bound, and a choice of sample size extends it to every sufficiently small real $\varepsilon$. The same leading constant holds for planar axis-parallel ellipses and rectangles.
+
+For the dual problem, a separate construction gives a tight $\Theta(\varepsilon^{-1}\log(1/\varepsilon))$ worst-case bound. We also give bounds for heavy boundary traces of empty balls, rich facets of convex $4$-polytopes, and ellipses of bounded aspect ratio, together with exact finite hitting-set examples. The primal limit theorem and selected auxiliary results are formalized in Lean~4.
+\end{abstract}
+
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{Background and the Three-Dimensional Ball Problem}\label{subsec:background}
+
+Let $(X, \mathcal{F})$ be a geometric range space. For a nonempty finite point set $P \subset X$ and a parameter $\varepsilon \in (0, 1]$, a subset $N \subseteq P$ is a \emph{strong $\varepsilon$-net} for $(P, \mathcal{F})$ if $N \cap R \neq \emptyset$ for every range $R \in \mathcal{F}$ satisfying $|R \cap P| \ge \varepsilon |P|$; when $N$ is permitted to choose arbitrary points from the ambient space $X$ rather than only from $P$, $N$ is called a \emph{weak $\varepsilon$-net}. We write
+\[
+  \tau_{\mathcal{F}}(P, \varepsilon) \;:=\; \min\big\{|N| : N \subseteq P\text{ is a strong $\varepsilon$-net for }(P, \mathcal{F})\big\},
+  \qquad
+  F_{\mathcal{F}}(\varepsilon) \;:=\; \sup_{\substack{P \subset X\\0 < |P| < \infty}} \tau_{\mathcal{F}}(P, \varepsilon)
+\]
+for the minimum strong $\varepsilon$-net size on $P$ and its worst-case value over all nonempty finite point sets. By the classic theorem of Haussler and Welzl~\cite{HW87} and its sharp refinement by Koml\'os, Pach, and Woeginger~\cite{KPW92}, every range family $\mathcal{F}$ of finite Vapnik--Chervonenkis dimension $d = \VCdim(\mathcal{F})$ satisfies $F_{\mathcal{F}}(\varepsilon) \le (d + o(1))\varepsilon^{-1}\ln(1/\varepsilon)$.
+
+For natural geometric range spaces, combinatorial and topological incidences frequently compress $F_{\mathcal{F}}(\varepsilon)$ far below the general VC-dimension ceiling. Halfspaces in $\R^2$ and $\R^3$, Euclidean disks in $\R^2$ (via standard paraboloid lifting to $\R^3$ halfspaces), and planar pseudo-disk families all admit linear-size strong $\varepsilon$-nets of size $O(1/\varepsilon)$~\cite{MSW90,PR08,CV07,CGKS12}. For disks, the planar halfplane lower bound of Pach and Woeginger~\cite{PW90} transfers to a lower bound of $2/\varepsilon-O(1)$, while Bus, Garg, Mustafa, and Ray~\cite{BGMR16} construct nets of size at most $13.4/\varepsilon$ using Delaunay triangulations. For two decades it remained open whether \emph{every} natural low-dimensional geometric range space of bounded complexity admits $O(1/\varepsilon)$-size strong $\varepsilon$-nets, until Alon~\cite{Alo12} established superlinear lower bounds for lines in $\R^2$ and Pach and Tardos~\cite{PT13} proved two landmark bounds: an $\Omega(\varepsilon^{-1}\log\log(1/\varepsilon))$ strong-net lower bound for axis-parallel rectangles in $\R^2$ (matching the $O(\varepsilon^{-1}\log\log(1/\varepsilon))$ upper bound of Aronov, Ezra, and Sharir~\cite{AES10}), and a tight $\Omega(\varepsilon^{-1}\log(1/\varepsilon))$ lower bound for halfspaces in $\R^4$ and dual axis-parallel rectangles in $\R^2$.
+
+For $d\ge4$, the halfspace lower bounds of Pach and Tardos~\cite{PT13} and Kupavskii, Mustafa, and Pach~\cite{KMP16} also give $\Omega(\varepsilon^{-1}\log(1/\varepsilon))$ for balls. Indeed, on a finite sample one can first move a separating hyperplane slightly to make every membership strict. For a unit vector $u$, the inequality $\|x-tu\|^2<t^2-2tb$ is equivalent to $\langle u,x\rangle>b+\|x\|^2/(2t)$, so for sufficiently large $t$ this ball has the same trace as the halfspace $\langle u,x\rangle>b$. Dimension three lies between this regime and the linear bound for planar disks. Mustafa and Varadarajan~\cite[Table~47.4.1 and Open Problem~5]{MV17} record a linear lower bound for the primal problem in $\R^3$ and ask whether the full logarithmic lower bound holds.
+
+\paragraph{Two comparisons for three-dimensional balls.}
+The following examples distinguish the geometry used in our construction from two related settings.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Ellipses with variable orientations.} After Alon's superlinear lower bound~\cite{Alo12}, Balogh and Solymosi~\cite{BS18} used hypergraph containers to obtain stronger bounds for point--line incidences. Hoshen and Samotij~\cite{HS26} prove a lower bound of $\Omega(\varepsilon^{-1}\log(1/\varepsilon))$ for planar lines at arbitrarily small $\varepsilon$. On a finite sample, a sufficiently long, thin open ellipse aligned with a line has exactly its trace. Thus ellipses with arbitrary orientations inherit the bound. Our saddle lift uses common principal axes for all ellipses. Whether another realization can transfer the line construction to three-dimensional balls remains open.
+  \item \emph{Boundaries of empty balls.} Pairwise incomparable boundary traces of empty open balls are $K_{3,3}$-free. This gives a strong net of size $(2+o(1))/\varepsilon$ when $n\varepsilon^3\to\infty$ (Theorem~\ref{thm:empty-and-4d}). The ranges used in our primal lower bound are interiors of open balls.
+\end{enumerate}
+
+\subsection{Main Results}\label{subsec:main-results}
+
+We break the linear $\Omega(1/\varepsilon)$ lower bound for primal strong $\varepsilon$-nets of Euclidean balls in $\R^3$ and establish a coordinated suite of asymptotic, extremal, and structural theorems mapping the boundary between linear, double-logarithmic, and logarithmic $\varepsilon$-nets.
+
+Our first theorem proves a double-logarithmic primal lower bound with unit leading constant in natural logarithms across all sufficiently small real scales $\varepsilon > 0$, paired with a tight logarithmic dual lower bound for 3D balls.
+
+\begin{theorem}[Unit-Constant Primal Lower Bound and Dual Companion for 3D Balls]\label{thm:main-liminf}
+\leavevmode
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Primal strong $\varepsilon$-nets across all small scales:} Let $\mathcal{B}_3$, $\mathcal{E}_{\mathrm{axis}}$, and $\mathcal{R}_2$ denote bounded open Euclidean balls in $\R^3$, axis-parallel open ellipses in $\R^2$, and bounded axis-parallel open rectangles in $\R^2$, respectively. For every $\mathcal{F} \in \{\mathcal{B}_3, \mathcal{E}_{\mathrm{axis}}, \mathcal{R}_2\}$,
+  \begin{equation}\label{eq:main-liminf}
+    \liminf_{\varepsilon \downarrow 0} \frac{\varepsilon\,F_{\mathcal{F}}(\varepsilon)}{\ln\ln(1/\varepsilon)} \;\ge\; 1.
+  \end{equation}
+  Equivalently, for every real $a < 1$ there exists $\varepsilon_0(a) > 0$ such that for every real $\varepsilon \in (0, \varepsilon_0(a))$, there is a nonempty finite point set $P$ of pairwise distinct points on which every subset $N \subseteq P$ piercing all ranges $R \in \mathcal{F}$ with $|R \cap P| > \varepsilon |P|$ (and a fortiori every strong $\varepsilon$-net for $|R \cap P| \ge \varepsilon |P|$) satisfies $\varepsilon |N| \ge a \ln\ln(1/\varepsilon)$.
+  \item \textbf{Dual bound for three-dimensional balls:} Fix an integer $r\ge2$, put $d=3r-4$ and $m=(d+1)4^{d-1}$. There exist $m$ bounded open balls $\mathcal B$ with rational centers and rational squared radii, and a finite set $Q\subset\Q^3$ realizing their incidences with the leaf pairs of the Pach--Tardos rectangle construction. The range space on $\mathcal B$ with ranges $\mathcal B_q=\{B\in\mathcal B:q\in B\}$ for $q\in Q$ has VC-dimension two. Covering $Q_r=\{q\in Q:|\mathcal B_q|\ge r\}$ by members of $\mathcal B$ requires at least $m/2$ balls, while its fractional covering optimum is at most $m/r$. This gives an LP integrality gap of at least $r/2$ and a worst-case dual $\varepsilon$-net lower bound of $\Omega(\varepsilon^{-1}\log(1/\varepsilon))$.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:main-liminf}(1) improves the linear lower bound for balls in $\R^3$ recorded in~\cite[Table~47.4.1]{MV17}. The coefficient in~\eqref{eq:main-liminf} uses natural logarithms. In particular, $\ln\ln(1/\varepsilon)=\ln\log_2(1/\varepsilon)+\ln\ln 2$.
+
+Our second theorem gives linear-size nets for heavy empty-ball boundary traces in the parameter regimes below. It also determines the optimal constant in a quadratic bound on the number of rich facets of a convex $4$-polytope.
+
+\begin{theorem}[Empty-Ball Linear Ceiling and Optimal Rich-Facet Constant $8$ in $\R^4$]\label{thm:empty-and-4d}
+\leavevmode
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{$K_{3,3}$-freeness and linear strong nets for empty 3D balls:} For any finite set $P \subset \R^3$ of $n$ distinct points, the family of pairwise incomparable boundary traces $\partial B \cap P$ of open balls $B \subset \R^3$ satisfying $B \cap P = \emptyset$ contains no copy of $K_{3,3}$ (no three distinct points of $P$ lie on three pairwise incomparable empty-ball boundary traces). Consequently, for every $\varepsilon \in (0, 1]$, there exists a strong $\varepsilon$-net $N \subseteq P$ piercing every empty-ball boundary trace of size at least $\varepsilon n$ with
+  \begin{align*}
+    |N| &\;\le\; \frac{3}{\varepsilon} \quad \text{whenever } n\varepsilon^3 \ge 9,\\
+    |N| &\;\le\; \frac{2+\eta}{\varepsilon} \quad \text{whenever } \eta > 0 \text{ and } n\varepsilon^3 \eta(1+\eta) \ge 2(2+\eta)^2.
+  \end{align*}
+  \item \textbf{Sharp quadratic rich-facet bound for $4$-polytopes:} Let $Q \subset \R^4$ be any full-dimensional convex $4$-polytope with $n \ge 5$ vertices, and let $k_F := |V(F)|$ denote the number of vertices of each $3$-dimensional facet $F$ of $Q$. Then
+  \begin{equation}\label{eq:4d-facet-budget}
+    \sum_{F} k_F(k_F - 3) \;\le\; 2n(n - 3),
+    \qquad\text{and}\qquad
+    \big|\{F : k_F \ge r\}\big| \;\le\; \frac{2n(n-3)}{s(s-3)} \;\le\; \frac{8n(n-3)}{r^2}
+  \end{equation}
+  for every integer $r \ge 3$, where $s := \max(4, r)$. The uniform constant $8$ is optimal: for every $n \ge 5$, the cyclic $4$-polytope~\cite{Gal63,McM70} on $n$ vertices of the real $4$D moment curve $\gamma_4(t) = (t, t^2, t^3, t^4)$ (as well as its $\Sph^3$-inscribed trigonometric counterpart) has $n(n-3)/2$ tetrahedral facets ($k_F = 4$), achieving $4^2 \cdot |\{F : k_F \ge 4\}| = 8n(n-3)$ identically and ruling out any universal bound $C n^2 / r^2$ with $C < 8$.
+\end{enumerate}
+\end{theorem}
+
+The bound $(2+o(1))/\varepsilon$ for $n\varepsilon^3\to\infty$ in Theorem~\ref{thm:empty-and-4d}(1), together with the classical $2/\varepsilon - 2$ lower bound for planar disks and halfspaces~\cite{PW90,BGMR16}, raises a concrete finite-scale question: \emph{can primal strong $\varepsilon$-nets for bounded open balls in $\R^3$ exceed $2/\varepsilon$ on small integer point sets, before double-logarithmic asymptotics take effect?} (Indeed, $\ln\ln(1/\varepsilon) \le 2$ for all $1/\varepsilon \le e^{e^2} \approx 1618$.) Our third theorem answers this affirmatively at $r = 4, 5, 6$, establishes exact small-$N$ barriers at $r = 2, 3$, and resolves all minimum separating vertex counts across the surrounding hierarchy of geometric hypergraphs.
+
+\begin{theorem}[Nonempty-Ball Shattering of $2/\varepsilon$, Small-$N$ Extremals, and Four-Tier Separations]\label{thm:grail-and-sep}
+\leavevmode
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Monotone shattering of $2/\varepsilon$ with exact LP dual equality:} For $r = 2$ ($\varepsilon = 2/N$), every $N$-point set in $\R^3$ satisfies $\tau_{\mathcal{B}_3}(P, 2/N)\cdot (2/N) \le 2 - 2/N < 2$. In contrast, for $(N, r) \in \{(19, 4), (28, 5), (25, 6)\}$, there exist explicit general-position integer point sets $P_{19,4}, P_{28,5}, P_{25,6} \subset \Z^3$ (inducing $310$, $843$, and $838$ exact $r$-point open ball traces, respectively) whose fractional hitting-set optimum equals $\tau_{\LP} = N/r$ via exact regular fractional matchings and whose integral hitting numbers $\tau \in \{10, 12, 9\}$ yield strictly increasing integrality gaps above $2$:
+  \begin{equation}\label{eq:grail-ladder}
+    2 \;<\; \frac{40}{19} \;\approx\; 2.1053 \;<\; \frac{15}{7} \;\approx\; 2.1429 \;<\; \frac{54}{25} \;=\; 2.16.
+  \end{equation}
+  Taking $t \ge 1$ sufficiently separated translates of $P_{25,6}$ yields $\varepsilon \cdot \tau_{\mathcal{B}_3}(P, \varepsilon) \ge 54/25$ at arbitrarily small scales $\varepsilon = 6/(25t)$. Restricting the $19$-point witness $P_{19,4}$ to empty circumspheres collapses the normalized hitting number from $40/19$ down to $28/19 \approx 1.4737$.
+  \item \textbf{Exact $3$-point ball hitting numbers and balanced Radon ceiling:} Let $H_N$ denote the maximum of $\tau_{\mathcal{B}_3}(P, 3/N)$ over all $N$-point sets $P \subset \R^3$. For every $N \ge 6$, balanced $3 + 3$ Radon partitions in $\R^3$ guarantee $H_N \le N - 3$ (so $H_N \cdot (3/N) < 2$ for all $N \le 8$), and explicit integer witnesses in $\Z^3$ establish the exact values
+  \[
+    (H_6, H_7, H_8) \;=\; (3, 4, 5), \qquad 5 \;\le\; H_9 \;\le\; 6.
+  \]
+  \item \textbf{Four-tier coordinate-free minimum-vertex separations:} For range families $\mathcal{F}_1 \subseteq \mathcal{F}_2$ (under suitable ambient identifications), write $n^*(\mathcal{F}_1, \mathcal{F}_2)$ for the minimum integer $n$ for which there exists an $n$-element set hypergraph $\mathcal{H} \subseteq 2^{[n]}$ realizable (each edge must occur as a trace, and further traces are allowed) by $\mathcal{F}_2$ on some $n$ points but unrealizable by $\mathcal{F}_1$ on \emph{any} $n$ points. Letting $\mathcal{B}_2$, $\mathcal{E}_{[1/c, c]}$, $\mathcal{E}_{\mathrm{axis}}$, $\mathcal{B}_3$, $\mathcal{C}(\Sph^3)$, and $\mathcal{H}_4$ denote planar open disks, $c$-fat axis-parallel open ellipses, arbitrary axis-parallel open ellipses, open 3D balls, open spherical caps on $\Sph^3$, and open halfspaces in $\R^4$, we have the exact minimum separating sizes
+  \begin{equation}\label{eq:four-tier-chain}
+    \mathcal{B}_2 \;\subsetneq_{n^*=4}\; \mathcal{E}_{[5/6,\,6/5]} \;\subseteq\; \mathcal{E}_{\mathrm{axis}} \;\subsetneq_{n^*=5}\; \mathcal{B}_3 \;\subsetneq_{n^*=5}\; \mathcal{C}(\Sph^3) \;\subsetneq_{n^*=6}\; \mathcal{H}_4.
+  \end{equation}
+  In particular, although $\VCdim(\mathcal{E}_{\mathrm{axis}}) = \VCdim(\mathcal{B}_3) = 4$ gives the same Sauer--Shelah upper bound on five points~\cite{Sau72,She72}, $\sum_{k=0}^4 \binom{5}{k} = 31$, the $26$-edge hypergraph $\mathcal{H}_{5,\le 3} := \{S \subseteq [5] : |S| \le 3\}$ is realized in $\mathcal{B}_3$ by a regular tetrahedron plus its centroid, yet cannot be realized by $\mathcal{E}_{\mathrm{axis}}$ on \emph{any} $5$ points in $\R^2$.
+\end{enumerate}
+\end{theorem}
+
+We next consider planar axis-parallel ellipses with semi-axes $a,b$ satisfying $1/c\le a/b\le c$, for $c\ge1$. We write $\mathcal E_{[1/c,c]}$ for this family. The bounds below concern primal weak nets, primal strong nets under a local sampling hypothesis, and dual nets.
+
+\begin{theorem}[Primal and Dual Fatness Spectrum for Planar $c$-Fat Axis-Parallel Ellipses]\label{thm:cfat-spectrum}
+Let $c \ge 1$ and $M(c) := \max(1, \lceil 2\log_2 c\rceil) = \Theta(1 + \log c)$ (the upper bounds below also hold for any integer $M \ge 1$ with $c^2 \le 2^M$).
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Constructive $O((1+\log c)/\varepsilon)$ weak $\varepsilon$-nets:} For every finite point set $P \subset \R^2$ of size $n \ge 1$ and integer threshold $1 \le r \le n$ ($\varepsilon = r/n$), a deterministic greedy algorithm over four-sample bounding-box proxy disks constructs a weak $\varepsilon$-net $W \subset \R^2$ of size
+  \[
+    |W| \;\le\; 625\,M(c)\,\lfloor n/r\rfloor \;=\; O\!\left(\frac{1 + \log c}{\varepsilon}\right)
+  \]
+  that pierces \emph{every} continuous open ellipse $E \in \mathcal{E}_{[1/c, c]}$ satisfying $|E \cap P| \ge r$ (or $> \varepsilon n$), using at most $M(c)(\lfloor n/r\rfloor + 1)n^4$ candidate proxy-disk evaluations.
+  \item \textbf{Conditional strong $\varepsilon$-nets under proxy-cell local sampling:} Suppose that in each rescaled dyadic bucket $m \in \{0, \dots, M(c)-1\}$, closed axis-parallel squares of half-width $\delta_m > 0$ contain at most $\kappa$ rescaled samples, and for every four-sample proxy disk $C$ of radius $R \ge 16\delta_m$ and every heavy $2$-fat open ellipse $E'$ sharing a sample with $C$ whose sample trace has $\ell_\infty$-diameter at least $R$, at least one of the $625$ microgrid cells $Q$ of half-width $R/16$ around $C$ is nonempty in $P_m$ and satisfies $Q \cap \mathrm{bbox}(P_m) \subseteq E'$. Then $P$ admits a strong $\varepsilon$-net $N \subseteq P$ for $\mathcal{E}_{[1/c, c]}$ of size $|N| \le 625\,\kappa\,M(c)/\varepsilon$. This local sampling hypothesis holds unconditionally on arbitrarily large horizontal integer meshes $\{0, \dots, n-1\} \times \{0\}$ for all thresholds and all vertical rescalings ($\delta_m = 1, \kappa = 3$), and on unscaled $m \times m$ integer grids for thresholds omitting at most one sample ($\delta = 1, \kappa = 9$, with the $65\times 65$ grid at $r = 4224$ non-vacuously exercising the large-disk microgrid branch).
+  \item \textbf{Dual $\varepsilon$-net fatness scaling:} For every real $c \ge 1$ and every real $\varepsilon \in (0, 1/32]$, there exists a nonempty finite family $\mathcal{F} \subset \mathcal{E}_{[1/c, c]}$ such that every dual $\varepsilon$-net $N \subseteq \mathcal{F}$ (under either $> \varepsilon|\mathcal{F}|$ or $\ge \varepsilon|\mathcal{F}|$) satisfies
+  \[
+    \varepsilon\,|N| \;\ge\; \frac{1}{72}\,\min\!\big(1 + \ln c,\;\ln(1/\varepsilon)\big).
+  \]
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:summary} summarizes how Theorems~\ref{thm:main-liminf}--\ref{thm:cfat-spectrum} position $\mathcal{B}_3$, $\mathcal{E}_{\mathrm{axis}}$, and $\mathcal{E}_{[1/c,c]}$ relative to surrounding geometric range families.
+
+\begin{table}[t]
+\centering
+\renewcommand{\arraystretch}{1.18}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Geometric Range Family} & \textbf{VCdim} & \textbf{Primal Net Lower Bound} & \textbf{Primal Net Upper Bound} & \textbf{Dual Net Size} \\
+\midrule
+Planar disks $\mathcal{B}_2$ / 3D halfspaces & $3, 4$ & $\frac{2}{\varepsilon} - 2$~\cite{PW90,BGMR16} & $O(1/\varepsilon)$~\cite{MSW90,PR08} & $\Theta(1/\varepsilon)$ \\
+Planar $c$-fat axis ellipses $\mathcal{E}_{[1/c,c]}$ & $3$ ($c=1$), $4$ ($c>1$) & $\Omega(1/\varepsilon)$ & \textbf{$O(\frac{1+\log c}{\varepsilon})$} {\footnotesize (weak, with an extra factor $\kappa$ for conditional strong nets)} & \textbf{$\Omega(\frac{\min(1+\log c,\log\frac{1}{\varepsilon})}{\varepsilon})$} {\footnotesize (Thm.~\ref{thm:cfat-spectrum})} \\
+Planar rectangles $\mathcal{R}_2$ & $4$ & $(1-o(1))\frac{1}{\varepsilon}\ln\ln\frac{1}{\varepsilon}$ {\footnotesize (\cite{PT13}, Thm.~\ref{thm:main-liminf})} & $O(\frac{1}{\varepsilon}\log\log\frac{1}{\varepsilon})$~\cite{AES10} & $\Theta(\frac{1}{\varepsilon}\log\frac{1}{\varepsilon})$~\cite{PT13} \\
+Planar axis-parallel ellipses $\mathcal{E}_{\mathrm{axis}}$ & $4$ & \textbf{$(1-o(1))\frac{1}{\varepsilon}\ln\ln\frac{1}{\varepsilon}$} {\footnotesize (Thm.~\ref{thm:main-liminf})} & $O(\frac{1}{\varepsilon}\log\frac{1}{\varepsilon})$~\cite{HW87} & $\Theta(\frac{1}{\varepsilon}\log\frac{1}{\varepsilon})$ {\footnotesize (Thm.~\ref{thm:cfat-spectrum}, \cite{HW87})} \\
+Empty 3D balls (incomparable $\partial B$) & $\le 4$ & $\frac{2}{\varepsilon} - O(1)$ & \textbf{$(2+o(1))/\varepsilon$} {\footnotesize ($n\varepsilon^3 \to \infty$, Thm.~\ref{thm:empty-and-4d})} & --- \\
+\textbf{General open 3D balls $\mathcal{B}_3$} & $4$ & \textbf{$(1-o(1))\frac{1}{\varepsilon}\ln\ln\frac{1}{\varepsilon}$} {\footnotesize (Thm.~\ref{thm:main-liminf}; finite $\frac{54}{25\varepsilon}$)} & $O(\frac{1}{\varepsilon}\log\frac{1}{\varepsilon})$~\cite{HW87} & \textbf{$\Theta(\frac{1}{\varepsilon}\log\frac{1}{\varepsilon})$} {\footnotesize (witness queries of $\VCdim=2$, Thm.~\ref{thm:main-liminf})} \\
+Arbitrarily rotated planar ellipses / lines & $5, 2$ & $\Omega(\frac{1}{\varepsilon}\log\frac{1}{\varepsilon})$~\cite{HS26} & $O(\frac{1}{\varepsilon}\log\frac{1}{\varepsilon})$~\cite{HW87} & $\Theta(\frac{1}{\varepsilon}\log\frac{1}{\varepsilon})$ \\
+Halfspaces in $\R^4$ / balls in $\R^d$, $d\ge4$ & $5,\ d+1$ & $\Omega(\frac{1}{\varepsilon}\log\frac{1}{\varepsilon})$~\cite{PT13,KMP16} & $O(\frac{1}{\varepsilon}\log\frac{1}{\varepsilon})$~\cite{HW87} & $\Theta(\frac{1}{\varepsilon}\log\frac{1}{\varepsilon})$~\cite{PT13} \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Summary of asymptotic $\varepsilon$-net bounds for three-dimensional balls, planar ellipse families, and adjacent geometric range spaces. Bold entries indicate contributions of this work.}
+\label{tab:summary}
+\end{table}
+
+\subsection{Related Work and Scope Distinctions}\label{subsec:related-work}
+
+\paragraph{Set cover and the fractional relaxation.}
+Br\"onnimann and Goodrich~\cite{BG95} use reweighting and $\varepsilon$-nets to approximate set cover in bounded VC-dimension. Even, Rawitz, and Shahar~\cite{ERS05} obtain the sampling measure directly from a fractional hitting set. Agarwal and Pan~\cite{AP20} give near-linear-time approximation algorithms for several geometric hitting-set and set-cover problems. In our dual ball instance, restricting the demand set to points of depth at least $r$ makes the uniform fractional cover feasible. The lower bound measures how much more an integral cover costs on those same demands.
+
+\paragraph{Sufficient conditions for linear-size $\varepsilon$-nets ($K_{2,t}$ versus $K_{3,3}$).}
+Pyrga and Ray~\cite{PR08} give geometric criteria for small nets. Keller and Smorodinsky~\cite{KS25} show how a hereditary linear bound for a $K_{2,t}$-free incidence problem can imply a linear $\varepsilon$-net bound. Excluding $K_{2,t}$ alone does not imply a linear incidence bound. For facets of cyclic $4$-polytopes, an edge between consecutive vertices can lie in arbitrarily many facets. Theorem~\ref{thm:empty-and-4d} instead uses the bound on triple intersections for empty-ball boundaries, and counts non-edge pairs for the four-dimensional facet estimate.
+
+\paragraph{Weak nets for convex sets, balls, and fat ellipses.}
+Alon, B\'ar\'any, F\"uredi, and Kleitman~\cite{ABFK92} studied weak nets that hit convex hulls of heavy subsets. Bukh, Matou\v{s}ek, and Nivasch~\cite{BMN11} constructed examples requiring $\Omega_d(\varepsilon^{-1}\log^{d-1}(1/\varepsilon))$ points for all convex sets in fixed dimension $d\ge2$. Restricting the ranges to a particular shape changes the problem. For Euclidean balls in any fixed dimension $d$, weak $\varepsilon$-nets of linear size $O_d(1/\varepsilon)$ have long been known~\cite{MSW90}; for planar $c$-fat axis-parallel ellipses, Theorem~\ref{thm:cfat-spectrum}(1) constructs $O((1+\log c)/\varepsilon)$-size weak $\varepsilon$-nets. These finite-VC-dimension families are distinct from the range space of \emph{all convex sets} in $\R^d$ (infinite VC-dimension, pierced against $k$-tuples spanning convex hulls), for which Rubin~\cite{Rub26} recently improved higher-dimensional weak $\varepsilon$-net upper bounds and Bhore, Browne, and Zheng~\cite{BBZ26} established an $\Omega(\varepsilon^{-3/2})$ weak $\varepsilon$-net lower bound in $\R^3$.
+
+Aronov, de Berg, Ezra, and Sharir~\cite{ABES14} bound the boundary complexity of unions of locally fat planar objects. Our ellipse bound controls the number of points needed to pierce all heavy ellipses as the aspect-ratio bound $c$ varies.
+
+\paragraph{Small-budget strong nets, geometric LP gaps, and $\exists\R$-hardness of realization.}
+Ashok, Azmi, and Govindarajan~\cite{AAG14} study strong nets for specified values of $\varepsilon$. Our finite examples instead fix the integer threshold $r$ and use $\varepsilon=r/N$. For planar rectangles, Ajwani, Gajjala, Raman, and Ray~\cite{AGGR26} and Bal~\cite{Bal26} construct examples for the packing and piercing problems, with ratios approaching $5/2$. The finite gap $54/25$ in Theorem~\ref{thm:grail-and-sep}(1) compares the hitting number on a specified three-dimensional sample with the fractional optimum for the same ball traces. Chan and Grant~\cite{CG14} study the computational approximability of geometric covering problems. Bertschinger, El~Maalouly, Kleist, Miltzow, and Weber~\cite{BEMS25} study the complexity of recognizing geometric hypergraphs. Our separation results ask for the first sample size at which two range families can be distinguished.
+
+\subsection{Machine-Checked Formalization in Lean~4}\label{subsec:lean-intro}
+
+Several proofs in this paper combine subtle quantifier orderings across continuous scales $\varepsilon \downarrow 0$ with exact finite geometric certificates where omitting even a single interior sample point from a ball's trace would invalidate a hitting-set lower bound. To eliminate both analytic scale-bridging gaps and finite-certificate bugs, we formalized the core theorems of this paper in Lean~4~\cite{MU21} (toolchain \texttt{leanprover/\allowbreak lean4:\allowbreak v4.36.0} with Mathlib~\cite{Mathlib20}).
+
+\paragraph{Two-layer verification architecture.}
+The formalization is organized into two layers audited by a single build-and-axiom script (\texttt{check.ps1}) over $43$ exported theorems (Table~\ref{tab:lean-map} in Appendix~\ref{app:lean}):
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Zero-dependency algebraic and certificate kernel (\texttt{EpsNets3D}, $15$ audited theorems):} Built purely on the Lean~4.36 core library without external dependencies or compiler-trusted \texttt{native\_decide} axioms (using kernel reduction \texttt{decide} throughout). It formalizes uniform rational saddle lifting, $q$-ary Cantor strip realization by 2D rectangles, 2D axis-parallel ellipses, and 3D open balls, staged binomial probability bounds with integer multiplicity scaling, all twelve positive and universal impossibility theorems of the four-tier minimal-vertex separation chain~\eqref{eq:four-tier-chain}, and the six finite $\Z^3$ ball configurations of Theorem~\ref{thm:grail-and-sep}(1)--(2). In particular, the certificate validator \texttt{isValidHeavyBall} checks each ball's \emph{complete} intersection against the entire sample set $P$ (accompanied by a regression check rejecting partial sub-traces), while upper-bound certificates (\texttt{certified\_upper\_bound\_semantic}) prove hitting against \emph{arbitrary} scaled continuous 3D open balls via paraboloid Radon-core blocking.
+  \item \emph{Real-analysis and continuous-family layer (\texttt{EpsNetsAnalysis}, $28$ audited theorems):} Built on Mathlib's real numbers, natural logarithms, and right-neighborhood filters $\mathcal{N}_{>}(0)$. It formalizes the paper's exact definition of $F_{\mathcal{F}}(\varepsilon)$ over nonempty \texttt{Finset} inputs and proves~\eqref{eq:main-liminf} (\texttt{manuscript\_theorem\_32\_2b}) for $\mathcal{B}_3$, $\mathcal{E}_{\mathrm{axis}}$, and $\mathcal{R}_2$ under both strict ($> \varepsilon |P|$) and standard ($\ge \varepsilon |P|$) thresholds; $K_{3,3}$-freeness and the $3/\varepsilon$ and $(2+\eta)/\varepsilon$ strong nets for all heavy empty-ball boundaries (\texttt{all\_empty\_ball\_boundaries\_strong\_net}); the constructive four-sample proxy-disk weak net (\texttt{direct\_cfat\_weak\_net\_poly\_candidates}), $625$-cell containment and conditional strong net (\texttt{quasi\_uniform\_cfat\_strong\_net}), and unbounded mesh/grid non-vacuity (\texttt{LocalSampling.lean}); and Pach--Tardos Lemma~2.1 together with the real-valued Base-$32$ dual $c$-fat ellipse lower bound (\texttt{cfat\_dual\_net\_lower\_bound}).
+\end{enumerate}
+
+Every audited theorem is verified via \texttt{\#print axioms} to depend exclusively on Lean's three standard classical axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero \texttt{sorryAx} or custom axioms.
+
+\paragraph{Explicit formalization boundaries.}
+The formal statements and the mathematical arguments have the following scopes.
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item In Theorem~\ref{thm:empty-and-4d}(2), our human proof derives~\eqref{eq:4d-facet-budget} for every convex $4$-polytope $Q \subset \R^4$ using the classical $4$D Euler relation $f_0 - f_1 + f_2 - f_3 = 0$ and the ridge-facet incidence identity $2f_2 = \sum_F r_F$. Because Mathlib does not yet automatically extract the full face lattice and Euler relation of an arbitrary $4$D convex hull, \texttt{rich\_facets\_of\_affine\_supports} derives the non-edge pair incidence bound ($\le 2$ facets per non-edge pair) directly from real $4$D affine supporting forms while taking the Euler and ridge-incidence identities as explicit hypotheses. Conversely, on the extremal real $4$D moment curve \texttt{moment4Curve n} ($n \ge 5$), Lean verifies \emph{every} affine-support, $2$-neighborliness, and Euler hypothesis unconditionally (\texttt{moment4\_unconditional\_exposed\_facets}) and proves unconditionally that no universal constant $C < 8$ can hold (\texttt{sharp\_constant\_eight\_unconditional}).
+  \item The finite tree lemma used in Theorem~\ref{thm:main-liminf}(2) is formalized. The stereographic realization, the restriction to heavy Set Cover demands, and the trigonometric realization in Proposition~\ref{prop:moment4-sharp} are proved here on paper.
+  \item In Theorem~\ref{thm:cfat-spectrum}(1), \texttt{direct\_cfat\_weak\_net\_poly\_candidates} formalizes a deterministic pure function over arbitrary finite real point sets and proves both weak-net correctness over the uncountable family $\mathcal{E}_{[1/c,c]}$ and the explicit upper bound $M(c)(\lfloor n/r\rfloor + 1)n^4$ on candidate proxy-disk evaluations, without formalizing a Turing-machine bit-complexity model for real arithmetic.
+\end{enumerate}
+
+\section{Technical Overview}\label{sec:overview}
+
+This section presents a self-contained overview of the geometric and probabilistic mechanisms behind Theorems~\ref{thm:main-liminf}--\ref{thm:cfat-spectrum}. Full proofs follow in Sections~\ref{sec:primal-lb}--\ref{sec:cfat}.
+
+\subsection{Two-Stage Primal Lower Bound: Uniform Saddle Lifting and \texorpdfstring{$q$}{q}-ary Scale Bridging}\label{subsec:overview-primal}
+
+The proof of Theorem~\ref{thm:main-liminf}(1) is structured into two modular stages so that the superlinear geometric reduction is completely decoupled from the leading-constant and continuous-scale analysis.
+
+\paragraph{Stage~1: Deterministic realization of prefix-$\times$-interval strips via a uniform saddle lift.}
+Inspecting the random point-set lower bound of Chen, Pach, Szegedy, and Tardos~\cite{CPST09} and Pach and Tardos~\cite[Lemma~3.1]{PT13} reveals a key structural simplification: to force every strong $\varepsilon$-net of a planar point set $X = \{(x_1, y_1), \dots, (x_n, y_n)\}$ ($y_1 < \dots < y_n$) to have size $\Omega(\varepsilon^{-1}\log\log(1/\varepsilon))$, one does \emph{not} need to realize all axis-parallel rectangles in $\R^2$. One only needs to realize \emph{prefix-$\times$-interval strips} of the form $S_{u, [a,b]} = I_u \times [y_a, y_b]$, where $I_u$ is a $q$-adic prefix interval at depth $t \le T$ containing the $x$-coordinates of a specific prefix bucket while all points outside $I_u$ are separated by a gap much larger than the diameter of $I_u$.
+
+Given any $n$-point $q$-ary digit table $(d_{i,1}, \dots, d_{i,T}) \in \{0, \dots, q-1\}^T$, we choose a large integer base $B := 4qn + 2$ and place the planar sample points at
+\[
+  x_i \;:=\; \sum_{s=1}^{T} \frac{4n\,d_{i,s}}{B^s}, \qquad y_i \;:=\; i \qquad (i = 1, \dots, n).
+\]
+For any prefix $(u_1, \dots, u_{t-1})$ and target digit $d_{i,t} = 0$, every point inside the zero-branch prefix lies within distance $\le \frac{1}{2}B^{-t}$ of the shifted center $x_0 = x_{\mathrm{pref}} + \frac{1}{2}B^{-t}$ (because its tail $\sum_{s > t} 4n d_{i,s} B^{-s}$ is at most $\frac{4n(q-1)}{B^{t+1}(1 - 1/B)} < B^{-t}$), whereas every point outside the prefix differs at some level $s \le t$ and lies at distance $\ge (4n - \frac{3}{2})B^{-t}$ from $x_0$. Choosing horizontal semi-axis $\alpha = 2n B^{-t}$ and vertical semi-axis $\beta = \frac{y_b - y_a + 1}{2}$ centered at $y_0 = \frac{y_a + y_b}{2}$ makes the normalized ellipse value $\frac{(x_i - x_0)^2}{\alpha^2} + \frac{(y_i - y_0)^2}{\beta^2}$ evaluate to at most $\frac{1}{16n^2} + \big(\frac{n-1}{n}\big)^2 < 1$ inside the strip $S_{u,[a,b]}$ and strictly greater than $1$ everywhere outside.
+
+It remains to lift all of these axis-parallel ellipses \emph{simultaneously} into bounded open Euclidean balls in $\R^3$ using a single point mapping $\Phi : P \to \R^3$. Standard paraboloid lifting $(x, y) \mapsto (x, y, x^2+y^2)$ fails because $x^2 + y^2$ has equal coefficients on $x^2$ and $y^2$, realizing only disks ($\alpha = \beta$). Instead, we normalize each axis-parallel open ellipse $E_j$ to the trace-two quadratic inequality
+\[
+  f_j(x, y) \;:=\; A_j x^2 + C_j y^2 + D_j x + E_j y + G_j \;<\; 0
+  \qquad \text{with } A_j > 0,\;\; C_j > 0,\;\; A_j + C_j = 2,
+\]
+so that $A_j = 1 - \delta_j$ and $C_j = 1 + \delta_j$ with $|\delta_j| < 1$. Lifting $P$ onto the hyperbolic paraboloid (\emph{uniform saddle}) $\Phi_h(x, y) := \big(x,\, y,\, h(x^2 - y^2)\big) \in \R^3$ with a single sufficiently small scale $h > 0$ and placing the 3D ball center at $c_j := \big({-\frac{D_j}{2}},\, {-\frac{E_j}{2}},\, \frac{C_j - A_j}{4h}\big)$ with squared radius $R_j^2 := \|c_j\|_2^2 - G_j > 0$ produces the exact algebraic cancellation of the anisotropic terms:
+\begin{align}\label{eq:overview-saddle}
+  \|\Phi_h(x, y) - c_j\|_2^2 - R_j^2
+  &\;=\; x^2 + y^2 + D_j x + E_j y + G_j - \frac{C_j - A_j}{2}(x^2 - y^2) + h^2(x^2 - y^2)^2 \notag\\
+  &\;=\; f_j(x, y) + h^2(x^2 - y^2)^2.
+\end{align}
+Because $f_j(x_i, y_i) > 0$ already holds outside $E_j$ (and adding $h^2(x_i^2-y_i^2)^2 \ge 0$ only increases it), choosing a single $h > 0$ with $h^2 \max_i (x_i^2 - y_i^2)^2 < \min_{j,\,p_i \in E_j} (-f_j(p_i))$ guarantees $\Phi_h(p_i) \in B(c_j, R_j) \iff p_i \in E_j$ for \emph{all} strips $j$ and \emph{all} points $i$ simultaneously. Plugging the binary ($q = 2$) instance directly into Pach--Tardos~\cite[Lemma~3.1]{PT13} already gives an immediate, black-box $\Omega(\varepsilon^{-1}\log\log(1/\varepsilon))$ lower bound for $\mathcal{B}_3$ and $\mathcal{E}_{\mathrm{axis}}$.
+
+\paragraph{Stage~2: Large-$q$ chunking without binary constant loss, and continuous scale bridging.}
+In a binary ($q = 2$) prefix tree, a net point inside a candidate vertical interval hits the targeted zero-digit branch with probability $1/2$, so avoiding $m$ net points costs $2^{-m}$ and introduces a multiplicative constant loss below $1$. We eliminate this loss by choosing a large alphabet $q = p(p+1)$ ($p \ge 16$) with independent uniform digits $D(i, t) \in \{0, \dots, q-1\}$ across $T$ stages:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item At each stage $t \in \{0, \dots, T-1\}$, conditioned on the first $t$ columns of $D$, the $n - |S|$ points outside a fixed candidate net $S$ ($|S| \le s$) are partitioned among $q^t$ prefix buckets and greedily chopped in vertical order into at least $M_0$ disjoint chunks, each containing exactly $L := (p+1)^2 r$ non-net points.
+  \item Within any chunk $c$, the number of non-net points receiving $D(i, t) = 0$ is $\mathrm{Binomial}(L, 1/q)$ with mean $\frac{p+1}{p}r = r + \frac{r}{p}$; by Chebyshev's inequality, at least $r$ non-net points receive digit $0$ with probability at least $1/2$. Independently, if chunk $c$ contains at most $K := p J$ net points from $S$, all of those net points avoid digit $0$ with probability $(1 - 1/q)^K = \big(1 - \frac{1}{p(p+1)}\big)^{pJ} \ge \big(\frac{p}{p+1}\big)^J$ rather than $2^{-K}$.
+  \item Choosing $T$ along the $(1 + 1/p)$-geometric growth sequence $b_{m+1} = b_m + \lceil b_m / p\rceil$ balances $(1 - \frac{1}{p+1})^J$ against $T$, yielding conditional stage failure probability at most $2^{-k_0}$ at every stage $t$ and total failure probability at most $2^{-T k_0} \le 2^{-(n+1)}$---strictly smaller than $2^{-n}$, so a single union bound rules out all subsets $S \subseteq [n]$ of size $\le s$ simultaneously. Meanwhile, the budget-to-scale ratio $\frac{s}{n/r} = \frac{p^2}{(p+2)(p+1)^2} J$ matches the harmonic growth $H_T - H_{p^2} \le \frac{p+1}{p^2}(J + D)$ up to a factor $\frac{p}{p+7} \to 1$, and $\ln\ln(n/r) = \ln T + O_p(1) \le H_T + O_p(1)$.
+\end{itemize}
+Finally, to establish the $\liminf_{\varepsilon \downarrow 0}$ bound~\eqref{eq:main-liminf} across \emph{every} sufficiently small real $\varepsilon > 0$ rather than only along discrete reciprocals $r/n$, we prove a multiplicity-scaling lemma (\texttt{double\_log\_with\_multiplesF}): multiplying sample size $n$, net budget $s$, and chunk count $M_0$ simultaneously by any integer $b \ge 1$ (at fixed $r$ and $T$) preserves pairwise distinctness and the $2^{-(nb+1)}$ union bound. Given any large real $x = 1/\varepsilon$, selecting the bracketing discrete layer and setting $b = \lfloor x / \mathrm{Base}\rfloor - 1$ achieves the strict threshold $n < x r$ (hence $\varepsilon n < r$) with normalized net size at least $\frac{p}{p+40}\ln\ln(1/\varepsilon)$.
+
+\subsection{Empty Balls vs.\ Nonempty Balls: 5D Rank, Non-Edge Counting, and Shattering}\label{subsec:overview-empty-grail}
+
+\paragraph{Heavy empty-ball boundaries and rich facets of $4$-polytopes.}
+Under the paraboloid lift used in the Voronoi--Delaunay correspondence~\cite{ES86}, $\psi(p) = (p, \|p\|_2^2, 1) \in \R^5$, every open ball $B \subset \R^3$ corresponds to a vector $W_B \in \R^5$ such that $\langle \psi(p), W_B\rangle$ is strictly negative on $B$, zero on $\partial B$, and strictly positive outside $\overline{B}$. If three distinct points $p_1, p_2, p_3 \in P$ lay on three pairwise incomparable empty-ball boundary traces $F_1, F_2, F_3$, then pairwise separation by zero-radius spheres makes $\psi(p_1), \psi(p_2), \psi(p_3)$ linearly independent in $\R^5$, while pairwise incomparability ($F_a \not\subseteq F_b$) makes $W_{B_1}, W_{B_2}, W_{B_3}$ linearly independent in $\R^5$ as well. Mutual vanishing $\langle \psi(p_i), W_{B_a}\rangle = 0$ would place two $3$-dimensional subspaces orthogonally inside $\R^5$ ($3 + 3 \le 5$), an immediate contradiction. Hence maximal empty-ball traces are $K_{3,3}$-free. Double counting trace triples incident to each point via falling-cubic convexity bounds the total number of minimal $\varepsilon n$-heavy empty-ball traces itself by $3/\varepsilon$ for $n\varepsilon^3 \ge 9$ and $(2+\eta)/\varepsilon$ as $n\varepsilon^3 \to \infty$; picking one sample point per minimal trace yields the strong $\varepsilon$-net.
+
+For general $n$-vertex convex $4$-polytopes $Q \subset \R^4$, the same $5$D orthogonality bound implies that no non-edge pair $\{u, v\} \notin E(Q)$ can lie in three distinct facets $F_1, F_2, F_3$: otherwise $V(F_1) \cap V(F_2) \cap V(F_3) = \{u, v\}$, so summing their three nonnegative supporting functionals would expose $\{u, v\}$ as an edge of $Q$. Thus every non-edge pair lies in at most $2$ facets, whereas a facet $F$ with $k_F$ vertices and $e_F$ edges contains $\binom{k_F}{2} - e_F$ non-edge pairs. Summing over all facets gives
+\[
+  \sum_{F} \left(\binom{k_F}{2} - e_F\right) \;\le\; 2\left(\binom{n}{2} - f_1\right).
+\]
+Substituting $3$D Euler ($k_F - e_F + r_F = 2$) on each facet, the ridge-facet identity $\sum_F r_F = 2f_2$, and $4$D Euler ($n - f_1 + f_2 - f_3 = 0$) cancels $f_1, f_2, f_3$ identically and yields $\sum_F k_F(k_F - 3) \le 2n(n-3)$. On cyclic $4$-polytopes ($k_F = 4$ for all $f_3 = n(n-3)/2$ facets), every step holds with equality, locking the optimal constant at $4^2 \cdot \frac{1}{2} = 8$.
+
+\paragraph{How nonempty balls break $2/\varepsilon$, why $H_N \le N-3$ at $r=3$, and why $\mathcal{E}_{\mathrm{axis}}$ misses $\mathcal{H}_{5,\le 3}$.}
+Once a tetrahedron $Q \in \binom{P}{4}$ has circumsphere $B(c_Q, R_Q)$ enclosing $1 \le |I_Q| \le r$ strict interior points, solving a $4\times 4$ rational linear system for $(\delta c, \delta\rho)$ and setting $c'(\eta) = c_Q + \eta\,\delta c$, $R'^2(\eta) = R_Q^2 + \eta\,\delta\rho + \eta^2\|\delta c\|_2^2$ absorbs the quadratic $\eta^2\|\delta c\|_2^2$ term identically and cuts out $I_Q \cup S_{\mathrm{sub}}$ for every boundary subset $S_{\mathrm{sub}} \subseteq Q$. These interior-seeded traces shatter $K_{3,3}$-freeness. Optimizing point sets via multi-choice killer-cap margin maximization on $\Sph^3$ against batch independent-set blockers, quantizing to $\Z^3$, and certifying LP fractional matchings via exact rational RREF yields the $r = 4, 5, 6$ ladder $\frac{40}{19} < \frac{15}{7} < \frac{54}{25} = 2.16$.
+
+At $r = 3$, any $6$ points in $\R^3$ admit a balanced $3 + 3$ Radon partition $P_6 = P_U \sqcup P_V$ ($|P_U| = |P_V| = 3$) with $\conv(P_U) \cap \conv(P_V) \neq \emptyset$ in $\R^3$: if a $5$-point subset already has a $2+2$ or $2+3$ Radon split we pad with zero weights, and if it forms a $1+4$ simplex-centroid split we express the sixth point in barycentric coordinates and cancel the second-smallest ratio coordinate against the centroid. Because subtracting two squared-distance ball potentials cancels $\|x\|_2^2$ and leaves an affine function on $\R^3$, $P_U$ and $P_V$ cannot both be separated from each other by open balls. Deleting the unseparable triple $P_U$ from any $N$-point set $P \supseteq P_6$ leaves an $(N-3)$-point strong $(3/N)$-net $P \setminus P_U$, proving $H_N \le N - 3$ for all $N \ge 6$.
+
+Finally, to prove that $\mathcal{H}_{5,\le 3}$ cannot be realized by $\mathcal{E}_{\mathrm{axis}}$ on \emph{any} $5$ planar points $p_1,\dots,p_5 \in \R^2$, consider the $5 \times 5$ axis-quadratic lifting matrix $M$ with columns $\phi(p_i) = (1, x_i, y_i, x_i^2, y_i^2)^\top$. If $\mathrm{rank}(M) \le 4$, a nonzero nullvector $\gamma \in \ker(M)$ gives a Radon partition $S_+ \mid S_-$ with $\min(|S_+|, |S_-|) \le 2$, blocking a subset of size $\le 2 \le 3$. If $\mathrm{rank}(M) = 5$, then the positive-axis ray vector $v_x = (0, 0, 0, 1, 0)^\top$ admits a unique solution $M\gamma = v_x$ with $\sum_{i=1}^5 \gamma_i = 0$ and $\sum_{i=1}^5 \gamma_i x_i^2 = 1 > 0$. Setting $S_+ := \{i : \gamma_i > 0\}$ and $S_- := \{i : \gamma_i < 0\}$, every axis-parallel ellipse functional $L(x,y) = G + Dx + Ey + Ax^2 + Cy^2$ ($A, C > 0$) satisfies $\sum_{i \in S_+} \gamma_i L(p_i) - \sum_{j \in S_-} (-\gamma_j) L(p_j) = A > 0$, making it impossible for $L$ to be strictly negative on $S_+$ and nonnegative on $S_-$. When $|S_+| \le 3$ this directly blocks $S_+ \in \mathcal{H}_{5,\le 3}$; when $|S_+| = 4$ and $S_- = \{p_5\}$, translating the origin to $p_5$ forces $\sum_{i=1}^4 \gamma_i y_i^2 = 0$ with $\gamma_1,\dots,\gamma_4 > 0$, hence $y_1 = \dots = y_5$, reducing all $5$ points to a single horizontal line where open ellipses cut out at most $16 < 26$ interval subsets.
+
+\subsection{Dyadic Aspect-Ratio Bucketing and Base-\texorpdfstring{$32$}{32} Moats for \texorpdfstring{$c$}{c}-Fat Ellipses}\label{subsec:overview-cfat}
+
+Naive grid piercing of a $c$-fat ellipse $E \in \mathcal{E}_{[1/c, c]}$ around a minimum-radius heavy ellipse loses a polynomial factor $O(c^4/\varepsilon)$ because an ellipse of aspect ratio $c$ intersecting a disk of radius $R$ can have minor axis as thin as $R/c$ while its center drifts to distance $(c+1)R$. Instead, we partition the aspect-ratio interval $[1/c, c]$ into $M(c) = \max(1, \lceil 2\log_2 c\rceil)$ dyadic buckets of ratio $2$. Inside bucket $m$, applying a single vertical linear rescaling $(x, y) \mapsto (x, \ell_m y)$ turns every ellipse in that bucket into a \emph{locally $2$-fat} ellipse ($c_{\mathrm{loc}} = 2$), independent of the global fatness $c$.
+
+Even after rescaling to $2$-fat ellipses, the family $\mathcal{E}_{[1/2, 2]}$ is uncountable, so an algorithm cannot enumerate all heavy ellipses to find one of minimum radius. Observe, however, that for any heavy $2$-fat open ellipse $E'$ ($|E' \cap P_m| \ge r$) with semi-axes $a', b'$ and $R(E') := \max(a', b')$, its finite sample intersection $S = E' \cap P_m$ is enclosed by an axis-parallel sample bounding box $[\min_{p \in S} x_p, \max_{p \in S} x_p] \times [\min_{p \in S} y_p, \max_{p \in S} y_p]$ determined by at most \emph{four} extreme sample points of $S$. The proxy disk $C(S)$ centered at the box midpoint with radius equal to its $\ell_\infty$-span $h$ contains all of $S$ strictly and satisfies $R_{\mathrm{proxy}} = h < 2 R(E')$. Selecting in each greedy round the unhit heavy four-sample proxy disk of minimum radius $R_s$, laying down a fixed $25 \times 25$ ($625$-point) microgrid of step $R_s/8$ (whose closed cells of half-width $R_s/16$ achieve whole-cell containment), and deleting all samples inside that proxy disk terminates in at most $\lfloor n/r\rfloor$ rounds per bucket, using at most $625 M(c)\lfloor 1/\varepsilon\rfloor$ weak-net points and $M(c)(\lfloor n/r\rfloor + 1)n^4$ candidate evaluations.
+
+Pach and Tardos introduced the rectangle family in their coloring construction~\cite{PT10} and proved the pruning bound used for dual nets in~\cite[Lemma~2.1]{PT13}. For the dual ellipse bound we use its four-letter version. A node at level $k$ is realized by an open ellipse with semi-axes $32^{-k}$ and $32^{-(d-k)}$. When $c\ge32$, choose the largest depth $d\ge1$ with $32^d\le c$ and $16^d\le1/(2\varepsilon)$, and use disjoint translates of the construction. Section~\ref{subsec:cfat-dual} proves that each translate contributes at least half its ellipses to a dual net. For $1\le c<32$, disjoint disks suffice.
+
+\subsection{Organization of the Technical Body}\label{subsec:org}
+
+Section~\ref{sec:primal-lb} proves Theorem~\ref{thm:main-liminf} (uniform saddle lifting, $q$-ary staged binomial concentration, continuous scale bridging, and stereographic dual 3D balls). Section~\ref{sec:empty-4d} proves Theorem~\ref{thm:empty-and-4d} ($K_{3,3}$-freeness of empty-ball boundaries, non-edge pair counting, and unconditional sharpness of constant $8$ on the $4$D moment curve). Section~\ref{sec:grail-sep} proves Theorem~\ref{thm:grail-and-sep} (certified $\Z^3$ ladder breaking $2/\varepsilon$, balanced Radon partitions in three dimensions and $(H_6,H_7,H_8)=(3,4,5)$, and all four minimum-vertex separations). Section~\ref{sec:cfat} proves Theorem~\ref{thm:cfat-spectrum} (constructive $c$-fat weak nets, proxy-cell strong nets with mesh/grid non-vacuity, and Base-$32$ dual lower bounds). Section~\ref{sec:open} formulates three concrete open problems, and Appendix~\ref{app:lean} lists the complete $43$-theorem Lean~4 correspondence and explicit $\Z^3$ coordinates.
+
+\section{Unit-Constant Primal Lower Bound for 3D Balls and Axis-Parallel Ellipses}\label{sec:primal-lb}
+
+In this section we prove Theorem~\ref{thm:main-liminf}. Following the two-stage design outlined in Section~\ref{subsec:overview-primal}, Section~\ref{subsec:saddle-strips} establishes the deterministic geometric realization of all $q$-ary prefix-$\times$-interval strips as planar axis-parallel open ellipses and bounded open 3D Euclidean balls; Section~\ref{subsec:qary-prob} proves the $q$-ary staged conditional binomial concentration bound; Section~\ref{subsec:scale-bridge} bridges discrete scales to every sufficiently small real $\varepsilon > 0$; and Section~\ref{subsec:dual-balls} gives the stereographic dual 3D-ball companion.
+
+\subsection{Uniform Saddle Lifting of Prefix-by-Interval Strips}\label{subsec:saddle-strips}
+
+Let $n \ge 2$, $q \ge 2$, and $T \ge 1$ be integers, and let $D = (d_{i,s}) \in \{0, 1, \dots, q-1\}^{n \times T}$ be any $q$-ary digit table. Set the base
+\begin{equation}\label{eq:qary-base}
+  B \;:=\; 4qn + 2,
+\end{equation}
+and define the planar point set $P_2(D) = \{p_1, \dots, p_n\} \subset \Q^2$ by
+\begin{equation}\label{eq:qary-points}
+  p_i \;=\; (x_i, y_i), \qquad
+  x_i \;:=\; \sum_{s=1}^{T} \frac{4n\,d_{i,s}}{B^s}, \qquad
+  y_i \;:=\; i \qquad (i = 1, \dots, n).
+\end{equation}
+Since $y_1 < y_2 < \dots < y_n$, the $n$ points $p_1, \dots, p_n$ are pairwise distinct for every digit table $D$.
+
+For any prefix length $m \in \{1, \dots, T\}$, any $m$-digit prefix $u = (u_1, \dots, u_m) \in \{0, \dots, q-1\}^m$, and any vertical index range $1 \le a \le b \le n$, define the prefix-$\times$-interval strip index set
+\[
+  I(u, a, b) \;:=\; \Big\{i \in \{1,\dots,n\} : (d_{i,1},\dots,d_{i,m}) = u \;\;\text{and}\;\; a \le i \le b\Big\}.
+\]
+
+\begin{proposition}[Exact Realization of Prefix-$\times$-Interval Strips by $\mathcal{R}_2$ and $\mathcal{E}_{\mathrm{axis}}$]\label{prop:strips-ellipses}
+For every digit table $D \in \{0, \dots, q-1\}^{n \times T}$, every prefix length $m \in \{1, \dots, T\}$, every prefix $u \in \{0, \dots, q-1\}^m$, and every $1 \le a \le b \le n$, there exist a bounded axis-parallel open rectangle $R \in \mathcal{R}_2$ and an axis-parallel open ellipse $E \in \mathcal{E}_{\mathrm{axis}}$ (both with rational parameters) such that for all $i \in \{1, \dots, n\}$,
+\[
+  p_i \in R \;\iff\; p_i \in E \;\iff\; i \in I(u, a, b),
+\]
+and no point $p_i \in P_2(D)$ lies on $\partial R$ or $\partial E$.
+\end{proposition}
+
+\begin{proof}
+Let $x_{\mathrm{pref}}(u) := \sum_{s=1}^{m} 4n u_s B^{-s}$. For any $i \in \{1, \dots, n\}$, the tail after position $m$ satisfies
+\begin{equation}\label{eq:tail-bound}
+  0 \;\le\; \tau_{i,m} \;:=\; \sum_{s=m+1}^{T} \frac{4n\,d_{i,s}}{B^s}
+  \;\le\; \frac{4n(q-1)}{B^{m+1}} \cdot \frac{1}{1 - 1/B}
+  \;=\; \frac{4n(q-1)}{B^m(4qn + 1)} \;<\; \frac{1}{B^m}.
+\end{equation}
+Set horizontal center $x_0 := x_{\mathrm{pref}}(u) + \frac{1}{2}B^{-m}$ and horizontal semi-axis $\alpha := 2n B^{-m}$. If $(d_{i,1},\dots,d_{i,m}) = u$, then $x_i - x_{\mathrm{pref}}(u) = \tau_{i,m} \in [0, B^{-m})$, so $|x_i - x_0| \le \frac{1}{2}B^{-m} = \frac{\alpha}{4n}$. Conversely, suppose $(d_{i,1},\dots,d_{i,m}) \neq u$, and let $s_0 \le m$ be the first position where $d_{i,s_0} \neq u_{s_0}$:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item If $d_{i,s_0} > u_{s_0}$, then $x_i - x_{\mathrm{pref}}(u) \ge 4n B^{-s_0} - \sum_{s=s_0+1}^{m} 4n(q-1)B^{-s} > (4n - 1)B^{-s_0} \ge (4n - 1)B^{-m}$, whence $x_i - x_0 > (4n - \frac{3}{2})B^{-m} > \alpha$ (as $n \ge 2$).
+  \item If $d_{i,s_0} < u_{s_0}$, then $x_{\mathrm{pref}}(u) - x_i \ge 4n B^{-s_0} - \tau_{i,s_0} > (4n - 1)B^{-s_0} \ge (4n - 1)B^{-m}$, whence $x_0 - x_i > (4n - \frac{1}{2})B^{-m} > \alpha$.
+\end{itemize}
+Thus $|x_i - x_0| \le \frac{\alpha}{4n}$ whenever $(d_{i,1},\dots,d_{i,m}) = u$, and $|x_i - x_0| > \alpha$ otherwise.
+
+Vertically, set $y_0 := \frac{a + b}{2}$ and $\beta := \frac{b - a + 1}{2}$. For $a \le i \le b$, $|y_i - y_0| \le \frac{b-a}{2}$, so $\frac{|y_i - y_0|}{\beta} \le \frac{b-a}{b-a+1} \le 1 - \frac{1}{n}$; for $i \notin [a, b]$, $|y_i - y_0| \ge \frac{b-a}{2} + 1 > \beta$. Defining $R := (x_0 - \alpha, x_0 + \alpha) \times (y_0 - \beta, y_0 + \beta)$ and $E := \{(x, y) : \frac{(x-x_0)^2}{\alpha^2} + \frac{(y-y_0)^2}{\beta^2} < 1\}$, every $i \in I(u, a, b)$ satisfies $p_i \in R$ and
+\[
+  \frac{(x_i - x_0)^2}{\alpha^2} + \frac{(y_i - y_0)^2}{\beta^2}
+  \;\le\; \frac{1}{16n^2} + \left(1 - \frac{1}{n}\right)^2
+  \;=\; 1 - \frac{2}{n} + \frac{17}{16n^2} \;<\; 1 \qquad (n \ge 2),
+\]
+whereas every $i \notin I(u, a, b)$ violates either $|x_i - x_0| \le \alpha$ or $|y_i - y_0| \le \beta$ strictly, placing $p_i$ strictly outside both $\overline{R}$ and $\overline{E}$.
+\end{proof}
+
+\begin{lemma}[Uniform Saddle Lift from $\mathcal{E}_{\mathrm{axis}}$ to $\mathcal{B}_3$]\label{lem:uniform-saddle}
+Let $P = \{p_1, \dots, p_n\} \subset \R^2$ be any finite planar point set and let $\mathcal{E}_0 = \{E_1, \dots, E_m\} \subset \mathcal{E}_{\mathrm{axis}}$ be any finite family of axis-parallel open ellipses such that $P \cap \partial E_j = \emptyset$ for all $j \in \{1, \dots, m\}$. Then there exists a rational scale $h > 0$ such that under the uniform saddle embedding
+\[
+  \Phi_h : \R^2 \to \R^3, \qquad \Phi_h(x, y) \;:=\; \big(x,\; y,\; h(x^2 - y^2)\big),
+\]
+every $E_j \in \mathcal{E}_0$ is realized by a bounded open Euclidean ball $B_j = B(c_j, R_j) \subset \R^3$ satisfying
+\[
+  \Phi_h(p_i) \in B_j \;\iff\; p_i \in E_j \qquad \text{for all } i \in \{1,\dots,n\} \text{ and } j \in \{1,\dots,m\},
+\]
+with $\Phi_h(P) \cap \partial B_j = \emptyset$. If $P \subset \Q^2$ and each $E_j$ has rational coefficients, then $h \in \Q_{>0}$, $\Phi_h(P) \subset \Q^3$, and every $B_j$ has rational center $c_j \in \Q^3$ and positive rational squared radius $R_j^2 \in \Q_{>0}$.
+\end{lemma}
+
+\begin{proof}
+Write each open ellipse $E_j \in \mathcal{E}_0$ in the form $a_j(x - x_{0,j})^2 + b_j(y - y_{0,j})^2 < \rho_j$ with $a_j, b_j, \rho_j > 0$. Rescaling by $\lambda_j := \frac{2}{a_j + b_j} > 0$, define $A_j := \lambda_j a_j > 0$, $C_j := \lambda_j b_j > 0$ (so $A_j + C_j = 2$), $D_j := -2A_j x_{0,j}$, $E'_j := -2C_j y_{0,j}$, and $G_j := A_j x_{0,j}^2 + C_j y_{0,j}^2 - \lambda_j \rho_j$. Then
+\[
+  f_j(x, y) \;:=\; A_j x^2 + C_j y^2 + D_j x + E'_j y + G_j
+  \;=\; \lambda_j\big(a_j(x - x_{0,j})^2 + b_j(y - y_{0,j})^2 - \rho_j\big)
+\]
+satisfies $f_j(p_i) < 0$ for $p_i \in E_j$ and $f_j(p_i) > 0$ for $p_i \in P \setminus E_j$ (since $P \cap \partial E_j = \emptyset$). Choose any rational $h > 0$ such that
+\begin{equation}\label{eq:saddle-h-choice}
+  h^2(x_i^2 - y_i^2)^2 < -f_j(x_i, y_i) \;\; (\forall\, p_i \in P \cap E_j),
+  \qquad
+  h^2(x_{0,j}^2 - y_{0,j}^2)^2 < \lambda_j \rho_j \;\; (\forall\, j \le m).
+\end{equation}
+For each $j \in \{1, \dots, m\}$, set
+\[
+  c_j \;:=\; \left(-\frac{D_j}{2},\;\; -\frac{E'_j}{2},\;\; \frac{C_j - A_j}{4h}\right) \in \R^3,
+  \qquad
+  R_j^2 \;:=\; \|c_j\|_2^2 - G_j.
+\]
+Since $A_j + C_j = 2$ implies $1 - \frac{C_j - A_j}{2} = A_j$ and $1 + \frac{C_j - A_j}{2} = C_j$, expanding $\|\Phi_h(x, y) - c_j\|_2^2 - R_j^2$ for any $(x, y) \in \R^2$ gives the exact algebraic identity
+\begin{align}\label{eq:saddle-exact}
+  \|\Phi_h(x, y) - c_j\|_2^2 - R_j^2
+  &=\; x^2 + D_j x + y^2 + E'_j y + h^2(x^2 - y^2)^2 - \frac{C_j - A_j}{2}(x^2 - y^2) + G_j \notag\\
+  &=\; f_j(x, y) + h^2(x^2 - y^2)^2.
+\end{align}
+Evaluating~\eqref{eq:saddle-exact} at $(x_{0,j}, y_{0,j})$ yields $R_j^2 = \|\Phi_h(x_{0,j}, y_{0,j}) - c_j\|_2^2 + \lambda_j \rho_j - h^2(x_{0,j}^2 - y_{0,j}^2)^2 > 0$ by the second inequality in~\eqref{eq:saddle-h-choice}.
+If $p_i \in P \cap E_j$, then~\eqref{eq:saddle-h-choice} and~\eqref{eq:saddle-exact} imply $\|\Phi_h(p_i) - c_j\|_2^2 - R_j^2 < 0$, so $\Phi_h(p_i) \in B(c_j, R_j)$. If $p_i \in P \setminus E_j$, then $f_j(p_i) > 0$ and $h^2(x_i^2 - y_i^2)^2 \ge 0$, so $\|\Phi_h(p_i) - c_j\|_2^2 - R_j^2 > 0$, whence $\Phi_h(p_i) \notin \overline{B(c_j, R_j)}$. Finally, injectivity of $\Phi_h$ is immediate from its first two coordinates.
+\end{proof}
+
+\begin{remark}[Immediate Black-Box $\Omega(\varepsilon^{-1}\log\log(1/\varepsilon))$ Corollary]
+Setting $q = 2$ in Proposition~\ref{prop:strips-ellipses} and applying Lemma~\ref{lem:uniform-saddle} embeds the entire family of dyadic-prefix-$\times$-interval strips used in Pach and Tardos~\cite[Lemma~3.1 and Theorem~4]{PT13} onto an $n$-point rational set $\Phi_h(P_2(D)) \subset \Q^3$ realized identically by bounded open 3D balls. Invoking~\cite[Lemma~3.1]{PT13} as a black box immediately yields $F_{\mathcal{B}_3}(\varepsilon) = \Omega(\varepsilon^{-1}\log\log(1/\varepsilon))$ and $F_{\mathcal{E}_{\mathrm{axis}}}(\varepsilon) = \Omega(\varepsilon^{-1}\log\log(1/\varepsilon))$. Subsections~\ref{subsec:qary-prob}--\ref{subsec:scale-bridge} remove the binary constant loss and extend the lower bound to all sufficiently small real scales $\varepsilon > 0$.
+\end{remark}
+
+\subsection{Large-\texorpdfstring{$q$}{q} Multi-Stage Chunking and Unit Leading Constant}\label{subsec:qary-prob}
+
+To raise the leading constant to $1$ in natural logarithms, let $p \ge 16$ be an arbitrary integer precision parameter and set the alphabet size $q := p(p + 1)$. Draw all $n T$ entries of the digit table $D = (d_{i,t})_{1 \le i \le n,\,1 \le t \le T}$ independently and uniformly from $\{0, 1, \dots, q - 1\}$.
+
+Fix any candidate subset $S \subseteq \{1, \dots, n\}$ of size $|S| \le s$. For each stage $t \in \{0, \dots, T - 1\}$, conditioning on the first $t$ columns $(d_{i,1}, \dots, d_{i,t})$ partitions $\{1, \dots, n\}$ into $q^t$ prefix buckets. Within each prefix bucket $u \in \{0, \dots, q-1\}^t$, scan its indices in increasing vertical order and greedily partition them into contiguous index intervals (\emph{chunks}) $c \subseteq [v_c, z_c] \cap \{i : (d_{i,1},\dots,d_{i,t}) = u\}$ such that each completed chunk contains \emph{exactly} $L$ non-net points ($|c \setminus S| = L$), discarding at most $L - 1$ leftover non-net points at the top of each bucket.
+
+\begin{lemma}[Single-Stage Chunk Survival and Multi-Stage Exponential Decay]\label{lem:multi-stage-decay}
+Let $q \ge 2$, $L \ge 1$, $r \ge 1$, $s, M_0, K, k_0 \in \N$ satisfy
+\begin{equation}\label{eq:chunk-conds}
+  q r < L, \qquad
+  2 L (q - 1) \le (L - q r)^2, \qquad
+  s + L(M_0 + q^T) \le n, \qquad
+  s \le M_0 K, \qquad
+  3 k_0 \le M_0 \left(\frac{q - 1}{q}\right)^K.
+\end{equation}
+Then for every fixed subset $S \subseteq \{1, \dots, n\}$ with $|S| \le s$, the probability over a uniform random table $D \in \{0, \dots, q-1\}^{n \times T}$ that $S$ pierces every strip $I(u, a, b)$ ($1 \le |u| \le T$, $1 \le a \le b \le n$) containing at least $r$ points is at most $2^{-T k_0}$.
+\end{lemma}
+
+\begin{proof}
+At stage $t \in \{0, \dots, T-1\}$, fix the first $t$ columns of $D$. Each of the $q^t \le q^T$ prefix buckets discards at most $L - 1$ non-net points, so the number $M_t$ of completed chunks across all buckets satisfies
+\[
+  M_t L \;\ge\; (n - |S|) - q^t(L - 1) \;>\; n - s - L q^T \;\ge\; L M_0
+  \quad\implies\quad M_t \;\ge\; M_0.
+\]
+Select the first $M_0$ completed chunks $c_1, \dots, c_{M_0}$. Since they are pairwise disjoint subsets of $\{1, \dots, n\}$, their net-point counts $m_j := |c_j \cap S|$ satisfy $\sum_{j=1}^{M_0} m_j \le |S| \le s \le M_0 K$.
+
+Inside each chunk $c_j$ (spanning vertical interval $[v_j, z_j]$ in prefix bucket $u_j$), the $(t+1)$-st digits $\{d_{i,t+1} : i \in c_j\}$ are independent uniform draws from $\{0, \dots, q-1\}$, and are mutually independent across $j = 1, \dots, M_0$. Let $Z_j := |\{i \in c_j \setminus S : d_{i,t+1} = 0\}|$. Since $|c_j \setminus S| = L$, $Z_j \sim \mathrm{Binomial}(L, 1/q)$ has mean $\mu = L/q > r$ and variance $\sigma^2 = L(q-1)/q^2$. By Chebyshev's inequality and $2L(q-1) \le (L - qr)^2$,
+\[
+  \Prob[Z_j < r] \;\le\; \Prob\big[|Z_j - \mu| \ge \mu - r\big] \;\le\; \frac{L(q-1)/q^2}{(L/q - r)^2} \;=\; \frac{L(q-1)}{(L - qr)^2} \;\le\; \frac{1}{2},
+\]
+so $\Prob[Z_j \ge r] \ge 1/2$. Independently of $c_j \setminus S$, the event $A_j := \{\forall i \in c_j \cap S,\; d_{i,t+1} \neq 0\}$ has probability $((q-1)/q)^{m_j}$. Whenever $Z_j \ge r$ and $A_j$ both occur, the $(t+1)$-digit strip $I((u_j, 0), v_j, z_j)$ contains at least $r$ points of $P \setminus S$ and zero points of $S$, so $S$ fails at stage $t$.
+
+Let $p_{\mathrm{kill},j} := \Prob[Z_j \ge r \land A_j] \ge \frac{1}{2}\big(\frac{q-1}{q}\big)^{m_j}$. Using $1 - x \le e^{-x}$ (or, purely algebraically as in our Lean proof, grouping chunks with $m_j \le 2K$ or applying convexity of $m \mapsto ((q-1)/q)^m$: by Jensen's inequality across the $M_0$ chunks, $\sum_{j=1}^{M_0} ((q-1)/q)^{m_j} \ge M_0 ((q-1)/q)^{\frac{1}{M_0}\sum m_j} \ge M_0 ((q-1)/q)^K \ge 3 k_0$, and since $1 - \frac{1}{2}\theta \le 2^{-\theta / (2\ln 2)} \le 2^{-\theta/3}$ for all $\theta \in [0, 1]$, noting $3 \ge 2\ln 2 \approx 1.386$), the conditional probability that $S$ survives all $M_0$ chunks at stage $t$ satisfies
+\[
+  \prod_{j=1}^{M_0} (1 - p_{\mathrm{kill},j})
+  \;\le\; \prod_{j=1}^{M_0} \left(1 - \frac{1}{2}\left(\frac{q-1}{q}\right)^{m_j}\right)
+  \;\le\; 2^{-\frac{1}{3}\sum_{j=1}^{M_0} ((q-1)/q)^{m_j}}
+  \;\le\; 2^{-k_0}.
+\]
+(In \texttt{ProbabilisticLimInf.lean}, this single-stage bound $2^{-k_0}$ is proved over any ordered field without transcendental exponentials by pairing/Markov counting on $\{j : m_j \le \dots\}$ under $3k_0 \le M_0((q-1)/q)^K$.) Taking iterated conditional expectations over stages $t = 0, 1, \dots, T-1$ multiplies the stage bounds to at most $2^{-T k_0}$.
+\end{proof}
+
+We now instantiate the schedule of parameters matching \texttt{double\_log\_with\_multiplesF}. For $p \ge 16$, define the discrete $(1 + 1/p)$-growth sequence $b_p : \N \to \N$ by
+\[
+  b_p(0) \;:=\; p^2, \qquad b_p(m + 1) \;:=\; b_p(m) + \left\lceil \frac{b_p(m)}{p} \right\rceil.
+\]
+At each step $b_p(m+1) \ge \frac{p+1}{p} b_p(m)$, while the rational harmonic numbers $H_N := \sum_{j=1}^{N} \frac{1}{j}$ satisfy $H_{b_p(m+1)} - H_{b_p(m)} \le \frac{b_p(m+1) - b_p(m)}{b_p(m)} \le \frac{b_p(m)/p + 1}{b_p(m)} \le \frac{1}{p} + \frac{1}{p^2} = \frac{p+1}{p^2}$ (since $b_p(m) \ge p^2$). Thus for every $m \ge 0$,
+\begin{equation}\label{eq:bseq-growth}
+  b_p(m) \;\ge\; p^2 \left(\frac{p+1}{p}\right)^m
+  \qquad\text{and}\qquad
+  H_{b_p(m)} - H_{p^2} \;\le\; \frac{p+1}{p^2}\,m.
+\end{equation}
+
+\begin{proposition}[Discrete Schedule with Integer Multiplicity Scaling]\label{prop:discrete-schedule}
+Fix integers $p \ge 16$ and $d \ge 0$, and set $q := p(p+1)$, $\alpha := d + 6(p+2)$, $J := p^3 \alpha^2$, $D := 7 p^2 \alpha$, $T := b_p(J + D)$, $r := p^2 J^2$, $L := (p+1)^2 r$, $K := p J$,
+\[
+  \mathrm{Base}(p, d) \;:=\; (p+2)(p+1)^2 T q^{2T}, \qquad
+  \mathrm{Budget}(p, d) \;:=\; p^2 T q^{2T} J.
+\]
+Then for every integer multiplier $b \ge 1$, setting $n := \mathrm{Base}(p, d)\cdot b \cdot r$ and $s := \mathrm{Budget}(p, d)\cdot b$, there exist pairwise-distinct $n$-point rational sets $P_2 \subset \Q^2$ and $P_3 \subset \Q^3$ on which no subset of size at most $s$ pierces all ranges containing at least $r$ sample points in any of $\mathcal{R}_2$, $\mathcal{E}_{\mathrm{axis}}$, or $\mathcal{B}_3$. Moreover, at $b = 1$, we have $q^{2T} \le n/r \le q^{3T+3}$ and
+\begin{equation}\label{eq:harmonic-discrete}
+  s \;\ge\; \frac{p}{p + 7} \cdot \frac{n}{r}\,\big(H_T - H_{p^2}\big).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Set $M_0 := p T q^{2T} \cdot b$ and $k_0 := ((p+2)(p+1)^2 r q^{2T} + 1)\cdot b$. Let us check all five inequalities in~\eqref{eq:chunk-conds}:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item $L - qr = \big((p+1)^2 - p(p+1)\big)r = (p+1)r > 0$, and since $r = p^2 J^2 \ge 2(q-1)$, $(L - qr)^2 = (p+1)^2 r^2 \ge 2(p+1)^2 r (q-1) = 2L(q-1)$.
+  \item Notice $s = M_0 K$. Since $p K = p^2 J \le (p+1)^2 p^2 J^2 = L$, we have $p s = p M_0 K \le L M_0$; moreover, since $b \ge 1$ and $T \ge 1$, $p L q^T \le p L T q^{2T} b = L M_0$. Adding $p L M_0$ gives $p(s + L(M_0 + q^T)) \le (p + 2)L M_0 = p n$, so $s + L(M_0 + q^T) \le n$.
+  \item By Bernoulli's inequality, $\big(\frac{q-1}{q}\big)^K = \big((1 - \frac{1}{p(p+1)})^p\big)^J \ge \big(1 - \frac{p}{p(p+1)}\big)^J = \big(\frac{p}{p+1}\big)^J$. Multiplying by $T \ge p^2\big(\frac{p+1}{p}\big)^{J+D}$ from~\eqref{eq:bseq-growth} cancels $\big(\frac{p}{p+1}\big)^J$ and yields
+  \[
+    T \left(\frac{q-1}{q}\right)^K \;\ge\; p^2 \left(\frac{p+1}{p}\right)^D
+    \;=\; p^2 \left(\left(1 + \frac{1}{p}\right)^{p^2 \alpha}\right)^7
+    \;\ge\; p^2 (p\alpha)^7 \;\ge\; 6(p+2)\frac{L}{p},
+  \]
+  since $6(p+2)L = 6(p+2)(p+1)^2 p^8 \alpha^4 \le p^3 (p\alpha)^7$ for $p \ge 16$ and $\alpha \ge 6(p+2)$. Multiplying by $p q^{2T} b$ gives $M_0 ((q-1)/q)^K \ge 6(p+2)L q^{2T} b \ge 3 k_0$.
+\end{enumerate}
+Finally, $T k_0 = n + T b \ge n + 1$ (as $T, b \ge 1$). Summing Lemma~\ref{lem:multi-stage-decay} over all subsets $S \subseteq \{1, \dots, n\}$ of size $\le s$ (at most $2^n$ subsets in total) yields failure-union expectation at most $2^n \cdot 2^{-(n+1)} = 1/2 < 1$. Hence there exists a deterministic digit table $D^* \in \{0, \dots, q-1\}^{n \times T}$ for which \emph{no} subset $S$ of size $\le s$ pierces all $r$-heavy strips $I(u, a, b)$. Applying Proposition~\ref{prop:strips-ellipses} and Lemma~\ref{lem:uniform-saddle} produces the injected rational sets $P_2 = P_2(D^*) \subset \Q^2$ and $P_3 = \Phi_h(P_2) \subset \Q^3$. At $b = 1$, $p D = 7 p^3 \alpha \le p^3 \alpha^2 = J$ gives $J + D \le \frac{p+1}{p} J$, so~\eqref{eq:bseq-growth} implies $H_T - H_{p^2} \le \frac{(p+1)^2}{p^3} J$, while $\frac{s}{n/r} = \frac{p^2}{(p+2)(p+1)^2} J$; using $(p+2)(p+1)^4 \le p^4(p+7)$ for all $p \ge 16$ establishes~\eqref{eq:harmonic-discrete}.
+\end{proof}
+
+\subsection{Continuous Scale Bridging Across All Small \texorpdfstring{$\varepsilon > 0$}{epsilon > 0}}\label{subsec:scale-bridge}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-liminf}(1)]
+Fix any real $a < 1$, and choose an integer $p \ge 16$ such that $\frac{p}{p + 40} \ge a$. Let $C_p := \ln\big(2p(p+2)(p+1)^2 + 1 + 2p(p+1)\big) + H_{p^2}$, and pick $d_0 \in \N$ with $d_0 > p^2 C_p$. Set $X_0 := \max\big(e,\, 2p\,\mathrm{Base}(p, d_0)\big) > 1$ and $\varepsilon_0 := 1/X_0 > 0$.
+
+Now let any real $\varepsilon \in (0, \varepsilon_0)$ be given, and write $x := 1/\varepsilon > X_0$ (so $\ln\ln x > 0$). Since $\mathrm{Base}(p, d) \ge d + 1 \to \infty$ as $d \to \infty$, there is a unique integer $d \ge d_0$ such that
+\[
+  2p\,\mathrm{Base}(p, d) \;\le\; x \;<\; 2p\,\mathrm{Base}(p, d + 1).
+\]
+Let $B_d := \mathrm{Base}(p, d)$ and set the integer multiplier $b := \lfloor x / B_d \rfloor - 1$. Since $x / B_d \ge 2p \ge 32$, we have $b \ge 1$, $b B_d \le x - B_d < x$, and $b \ge \frac{x}{B_d} - 2 \ge \big(1 - \frac{1}{p}\big)\frac{x}{B_d}$. Applying Proposition~\ref{prop:discrete-schedule} with $(p, d, b)$ yields $n = B_d b r$, $r \ge 1$, $s = \mathrm{Budget}(p, d) b$, and $n$-point rational sets $P_2 \subset \Q^2$, $P_3 \subset \Q^3$ with no $r$-piercing subset of size $\le s$.
+
+First, $n=(bB_d)r<xr$, so $\varepsilon n<r$. Every range containing at least $r$ sample points therefore contains strictly more than $\varepsilon n$ sample points. A net for the strict threshold must hit all the $r$-heavy ranges, and the same holds for a net for the standard threshold. By the choice of the sample, either net has at least $s+1$ points.
+
+Second, let $J_d := p^3(d + 6(p+2))^2$ be the $J$-parameter at level $d$. From $x < 2p\,\mathrm{Base}(p, d+1) = 2p(p+2)(p+1)^2 T_{d+1} q^{2T_{d+1}}$, taking $\ln$ twice and using $\ln T_{d+1} \le \ln(T_{d+1} + 1) \le H_{T_{d+1}}$ together with~\eqref{eq:bseq-growth} gives
+\[
+  \ln\ln x \;\le\; C_p + \frac{p+1}{p^2}(J_{d+1} + D_{d+1}).
+\]
+Using $p^2 C_p \le d_0 \le d \le J_d$ and $p(J_{d+1} + D_{d+1}) \le (p + 2)J_d$ (hence $(p+1)(J_{d+1}+D_{d+1}) \le (p+4)J_d$) yields $p^2 \ln\ln x \le (p + 5) J_d$. Meanwhile, $\frac{B_d J_d}{\mathrm{Budget}(p, d)} = \frac{(p+2)(p+1)^2}{p^2} \le p + 5$ (for $p \ge 16$) combined with $b B_d \ge (1 - \frac{1}{p})x$ gives
+\begin{align*}
+  \varepsilon\,|N| \;>\; \frac{s}{x} \;=\; \frac{\mathrm{Budget}(p, d)\,b}{x}
+  &\;\ge\; \frac{p - 1}{p(p + 5)}\,J_d
+  \;\ge\; \frac{(p - 1) p}{(p + 5)^2}\,\ln\ln x\\
+  &\;\ge\; \frac{p}{p + 40}\,\ln\ln(1/\varepsilon)
+  \;\ge\; a\,\ln\ln(1/\varepsilon),
+\end{align*}
+since $(p + 5)^2 = p^2 + 10p + 25 \le (p - 1)(p + 40) = p^2 + 39p - 40$ for all $p \ge 16$. Since $a < 1$ was arbitrary, taking $\liminf_{\varepsilon \downarrow 0}$ establishes~\eqref{eq:main-liminf} simultaneously for $\mathcal{B}_3$, $\mathcal{E}_{\mathrm{axis}}$, and $\mathcal{R}_2$.
+\end{proof}
+
+\subsection{Stereographic Cantor--Clifford Realization for Dual 3D Balls}\label{subsec:dual-balls}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-liminf}(2)]
+Fix $d=3r-4$ with $r\ge2$. The $(d+1)4^{d-1}$ nodes of $\mathcal R(4,d)$ test pairs of prefixes of lengths $k$ and $d-k$ on the two leaves, as specified in Lemma~\ref{lem:pt-2-1} below. For a leaf pair $w$, write $H(w)$ for the nodes covering it. If a set of fewer than $m/2$ nodes is selected, its complement $I$ has $2|I|>m=3(r-1)4^{d-1}$. The lemma gives a leaf pair with $|H(w)|\ge r$ and $H(w)\subseteq I$. We realize all leaf pairs geometrically before restricting the covering problem to these heavy queries.
+
+Define the rational circle parameterization $\mathrm{circ}(t) := \big(\frac{1-t^2}{1+t^2},\, \frac{2t}{1+t^2}\big) \in \Sph^1 \cap \Q^2$, which satisfies the exact squared-chord identity
+\begin{equation}\label{eq:circ-identity}
+  1 - \langle \mathrm{circ}(t),\, \mathrm{circ}(\mu) \rangle \;=\; \frac{2(t - \mu)^2}{(1 + t^2)(1 + \mu^2)}.
+\end{equation}
+Set $\gamma := 1/40$ and map each $4$-ary leaf $w = (w_0, \dots, w_{d-1}) \in \{0,1,2,3\}^d$ to $t(w) := \frac{1}{40}\sum_{j=0}^{d-1} w_j \gamma^j \in [0, \frac{1}{13}]$. For every $4$-ary prefix $u$ of length $k \in \{0, \dots, d\}$, let $\mu_u$ and $r_u$ be the midpoint and half-width of the corresponding prefix interval (taking $r_u := \frac{1}{80}\gamma^d$ when $k = d$). By~\eqref{eq:circ-identity} and $0 \le t(w), \mu_u \le 1/13$, every leaf $w$ extending prefix $u$ satisfies $|t(w) - \mu_u| \le r_u$ and hence $1 - \langle \mathrm{circ}(t(w)), \mathrm{circ}(\mu_u)\rangle \le 2 r_u^2$, whereas every leaf $w$ not extending $u$ satisfies $|t(w) - \mu_u| \ge 24 r_u$ and hence $1 - \langle \mathrm{circ}(t(w)), \mathrm{circ}(\mu_u)\rangle > 1100 r_u^2$.
+
+Using the Pythagorean weights $(c_x, c_y) := (8/17, 15/17)$ ($c_x^2 + c_y^2 = 1$), embed each leaf pair $(w_x, w_y) \in [4]^d \times [4]^d$ onto the rational Clifford torus on $\Sph^3$:
+\[
+  P(w_x, w_y) \;:=\; \big(c_x\,\mathrm{circ}(t(w_x)),\;\; c_y\,\mathrm{circ}(t(w_y))\big) \;\in\; \Sph^3 \cap \Q^4.
+\]
+For each rectangle $R^k_{u,v} \in \mathcal{R}(4, d)$, set $w_u := r_u^{-2}$, $w_v := r_v^{-2}$, $B_{u,v} := w_u + w_v - 10 > 0$, and
+\[
+  \tilde{u}_{u,v} \;:=\; \frac{1}{B_{u,v}}\left(\frac{w_u}{c_x}\,\mathrm{circ}(\mu_u),\;\; \frac{w_v}{c_y}\,\mathrm{circ}(\mu_v)\right) \;\in\; \Q^4.
+\]
+For each leaf pair the weighted sum of the two chord deficits is at most $4$ inside its rectangle and greater than $1100$ outside. Its ball test is therefore exactly $\langle\tilde u_{u,v},P(w_x,w_y)\rangle>1$. Since $\mu_v\ge0$, the fourth coordinate of $\tilde u_{u,v}$ is nonnegative. The pole $p_\infty=(0,0,0,-1)$ lies strictly outside the closure of every cap. Stereographic projection from this common pole sends each cap to a bounded open ball with rational center and rational squared radius, and sends the leaf pairs to a finite rational set $Q$. Distinct rectangles give distinct balls because their leaf traces differ. The VC-dimension on these queries is at most two by the rectangle incidence bound~\cite[Lemma~2.2]{PT13}. For the reverse inequality, take the level-$0$ and level-$d$ rectangles with all prefix digits zero. One tests only the vertical leaf and the other only the horizontal leaf, so all four membership patterns occur.
+
+For the Set Cover instance take the finite candidate family $\mathcal B$ and the demand set $Q_r=\{q\in Q:|\mathcal B_q|\ge r\}$. Assigning $1/r$ to each candidate gives a feasible fractional cover of cost $m/r$. The complement argument above shows that any integral cover needs at least $m/2$ balls. Thus the gap is at least $r/2$. Points of $Q$ with degree zero impose no covering constraint.
+
+Put $\varepsilon_r=r/(2m)$. The gap $r/2$ is of order $\log(1/\varepsilon_r)$. A dual net under either threshold convention must cover $Q_r$, even if queries range over all of $\R^3$. Here $m/2=r/(4\varepsilon_r)$ and $\ln(1/\varepsilon_r)=\Theta(r)$. Since $\varepsilon_{r+1}/\varepsilon_r=(1-1/r^2)/64$, consecutive scales have bounded ratio. For $\varepsilon_{r+1}<\varepsilon\le\varepsilon_r$ the same instance gives $\Omega(\varepsilon^{-1}\log(1/\varepsilon))$. If a larger sample of $n\ge m$ balls is desired, replace each ball by $\lfloor n/m\rfloor$ or $\lceil n/m\rceil$ distinct small perturbations preserving all incidences on $Q$. This is possible because every membership has a strict margin. Writing $k=\lfloor n/m\rfloor$, every point of $Q_r$ has degree at least $kr>\varepsilon_r n$, since $n<(k+1)m\le 2km$. A cover by the perturbed family still uses at least $m/2$ distinct original candidates.
+\end{proof}
+
+\section{Empty 3D Balls and Rich Facets of Four-Dimensional Polytopes}\label{sec:empty-4d}
+
+In this section we prove Theorem~\ref{thm:empty-and-4d}: Subsection~\ref{subsec:empty-k33} establishes $K_{3,3}$-freeness and the $(2+o(1))/\varepsilon$ strong-net bound for empty-ball boundaries when $n\varepsilon^3\to\infty$ via five-dimensional homogeneous lifting, Subsection~\ref{subsec:4d-facets} derives the quadratic rich-facet inequality~\eqref{eq:4d-facet-budget} for convex $4$-polytopes, and Subsection~\ref{subsec:moment4-sharp} proves unconditional sharpness of the constant $8$ on the real $4$D moment curve.
+
+\subsection{5D Homogeneous Rank and Empty-Ball Strong \texorpdfstring{$\varepsilon$}{epsilon}-Nets}\label{subsec:empty-k33}
+
+Embed points $p = (x, y, z) \in \R^3$ and spheres $S(c, \rho)$ ($c = (c_x, c_y, c_z) \in \R^3$, $\rho^2 \in \R$) into $\R^5$ via
+\begin{align*}
+  \psi(p) &\;:=\; \big(x,\; y,\; z,\; x^2 + y^2 + z^2,\; 1\big),\\
+  \omega(c, \rho^2) &\;:=\; \big({-2c_x},\; {-2c_y},\; {-2c_z},\; 1,\; \|c\|_2^2 - \rho^2\big),
+\end{align*}
+so that $\langle \psi(p), \omega(c, \rho^2)\rangle = \|p - c\|_2^2 - \rho^2$ for all $p \in \R^3$. An open ball $B = B(c, \rho)$ ($\rho > 0$) is \emph{empty} of $P \subset \R^3$ ($B \cap P = \emptyset$) if and only if $\langle \psi(p), \omega(c, \rho^2)\rangle \ge 0$ for all $p \in P$, and its boundary trace on $P$ is the zero locus $F_B := \partial B \cap P = \{p \in P : \langle \psi(p), \omega(c, \rho^2)\rangle = 0\}$.
+
+\begin{lemma}[Extreme Separation and 5D Orthogonal Exclusion of $K_{3,3}$]\label{lem:empty-k33}
+Let $P \subset \R^3$ be any finite set of distinct points, and let $\mathcal{T}$ be any family of pairwise incomparable boundary traces of empty open balls on $P$ ($F \not\subseteq F'$ for all distinct $F, F' \in \mathcal{T}$). Then $\mathcal{T}$ is $K_{3,3}$-free: for any three distinct traces $F_1, F_2, F_3 \in \mathcal{T}$, $|F_1 \cap F_2 \cap F_3| \le 2$.
+\end{lemma}
+
+\begin{proof}
+We first note a general linear-independence criterion in $\R^5$: if $v_1, v_2, v_3 \in \R^5$ satisfy that for every ordered pair $i \neq j$ there exists $w_{ij} \in \R^5$ with $\langle v_i, w_{ij}\rangle = 0$, $\langle v_j, w_{ij}\rangle > 0$, and $\langle v_k, w_{ij}\rangle \ge 0$ for all $k \in \{1, 2, 3\}$, then $v_1, v_2, v_3$ are linearly independent. Indeed, suppose $\lambda_1 v_1 + \lambda_2 v_2 + \lambda_3 v_3 = 0$. Taking the inner product with $w_{ij}$ leaves $\lambda_j \langle v_j, w_{ij}\rangle + \lambda_k \langle v_k, w_{ij}\rangle = 0$ (where $\{i,j,k\} = \{1,2,3\}$), which forces $\lambda_j > 0 \implies \lambda_k < 0$ and $\lambda_j < 0 \implies \lambda_k > 0$. Applying this implication cyclically along $(j,k) = (2,3), (3,1), (1,2)$ turns $\lambda_2 > 0$ into $\lambda_3 < 0 \implies \lambda_1 > 0 \implies \lambda_2 < 0$, a contradiction; symmetrically $\lambda_2 < 0$ is impossible, so $\lambda_1 = \lambda_2 = \lambda_3 = 0$.
+
+Now suppose for contradiction that three distinct points $p_1, p_2, p_3 \in P$ belong to three pairwise incomparable empty-ball traces $F_1, F_2, F_3 \in \mathcal{T}$ represented by functionals $W_1, W_2, W_3 \in \R^5$ satisfying $\langle \psi(p), W_a\rangle \ge 0$ for all $p \in P$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item For any $i \neq j$ in $\{1, 2, 3\}$, setting $w_{ij} := \omega(p_i, 0)$ gives $\langle \psi(p_i), w_{ij}\rangle = 0$, $\langle \psi(p_j), w_{ij}\rangle = \|p_j - p_i\|_2^2 > 0$, and $\langle \psi(p_k), w_{ij}\rangle = \|p_k - p_i\|_2^2 \ge 0$. Hence $u_i := \psi(p_i)$ ($i = 1,2,3$) are linearly independent in $\R^5$.
+  \item For any $a \neq b$ in $\{1, 2, 3\}$, since $F_a \not\subseteq F_b$, there exists $q_{ab} \in F_a \setminus F_b \subseteq P$, which satisfies $\langle W_a, \psi(q_{ab})\rangle = 0$, $\langle W_b, \psi(q_{ab})\rangle > 0$, and $\langle W_c, \psi(q_{ab})\rangle \ge 0$. By the same criterion, $W_1, W_2, W_3$ are linearly independent in $\R^5$.
+\end{enumerate}
+Because $p_i \in F_a$ for all $i, a \in \{1, 2, 3\}$, we have $\langle u_i, W_a\rangle = 0$ for all $i, a$, so $\mathrm{span}(W_1, W_2, W_3) \subseteq \mathrm{span}(u_1, u_2, u_3)^\perp$ in $\R^5$, forcing $3 + 3 \le 5$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:empty-and-4d}(1)]
+Let $\mathcal{H}_{\ge \varepsilon n}$ be the finite collection of subsets $F = \partial B \cap P$ satisfying $|F| \ge \varepsilon n$ and $B \cap P = \emptyset$, and let $\mathcal{M} = \{F_1, \dots, F_m\} \subseteq \mathcal{H}_{\ge \varepsilon n}$ be its minimal elements under set inclusion. Every trace in $\mathcal{H}_{\ge \varepsilon n}$ contains at least one member of $\mathcal{M}$, and $\mathcal{M}$ is an antichain, hence $K_{3,3}$-free by Lemma~\ref{lem:empty-k33}. If $m = 0$, $N = \emptyset$ works; assume $m \ge 1$.
+
+For each point $p_i \in P$ ($i = 1, \dots, n$), let $d_i := |\{a \in \{1, \dots, m\} : p_i \in F_a\}|$ be its trace degree. Double counting point-trace incidences gives $\sum_{i=1}^n d_i = \sum_{a=1}^m |F_a| \ge m\varepsilon n$, so the average degree $\bar{d} := \frac{1}{n}\sum_{i=1}^n d_i$ satisfies $\bar{d} \ge m\varepsilon$. Double counting pairs $(p_i, \{F_a, F_b, F_c\})$ with $p_i \in F_a \cap F_b \cap F_c$ via Lemma~\ref{lem:empty-k33} gives
+\[
+  \sum_{i=1}^{n} \binom{d_i}{3} \;\le\; 2\binom{m}{3}
+  \quad\Longleftrightarrow\quad
+  \sum_{i=1}^{n} d_i(d_i - 1)(d_i - 2) \;\le\; 2m(m - 1)(m - 2).
+\]
+Notice that the falling cubic $\phi(t) := t(t-1)(t-2)$ satisfies $\phi(0) = \phi(1) = \phi(2) = 0$ and $\phi''(t) = 6(t - 1) \ge 0$ for all $t \ge 1$; indeed, its discrete second difference on $\N$ is $\phi(k+2) - 2\phi(k+1) + \phi(k) = 6k \ge 0$ for all $k \in \N$, and for every real $\mu \ge 2$ the tangent line $L_\mu(t) := \phi(\mu) + \phi'(\mu)(t - \mu)$ satisfies $\phi(k) \ge L_\mu(k)$ for all $k \in \N$ (checked directly at $k = 0, 1$ since $(3\mu^2 - 6\mu + 2)(-\mu) + \mu(\mu-1)(\mu-2) = -2\mu^3 + 3\mu^2 \le 0$ for $\mu \ge 3/2$). If $m\varepsilon \le 2$, then $m \le 2/\varepsilon$ already holds. Otherwise $\bar{d} \ge m\varepsilon > 2$, so summing $\phi(d_i) \ge L_{\bar{d}}(d_i)$ over $i = 1, \dots, n$ yields
+\begin{equation}\label{eq:empty-cubic}
+  n\,(m\varepsilon)(m\varepsilon - 1)(m\varepsilon - 2)
+  \;\le\; n\,\bar{d}(\bar{d} - 1)(\bar{d} - 2)
+  \;\le\; 2m(m - 1)(m - 2) \;<\; 2m^3.
+\end{equation}
+From~\eqref{eq:empty-cubic}, we obtain both regimes immediately:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item Suppose $n\varepsilon^3 \ge 9$. If $m\varepsilon > 3$, then $(m\varepsilon - 1)(m\varepsilon - 2) > \frac{2}{3}m\varepsilon \cdot \frac{1}{3}m\varepsilon = \frac{2}{9}(m\varepsilon)^2$, so $n(m\varepsilon)(m\varepsilon-1)(m\varepsilon-2) > \frac{2}{9}n\varepsilon^3 m^3 \ge 2m^3$, contradicting~\eqref{eq:empty-cubic}. Hence $m \le 3/\varepsilon$.
+  \item Suppose $\eta > 0$ and $n\varepsilon^3 \eta(1+\eta) \ge 2(2+\eta)^2$. If $m\varepsilon > 2 + \eta$, then $\frac{m\varepsilon - 1}{m\varepsilon} > \frac{1+\eta}{2+\eta}$ and $\frac{m\varepsilon - 2}{m\varepsilon} > \frac{\eta}{2+\eta}$, so $n(m\varepsilon)(m\varepsilon-1)(m\varepsilon-2) > n\varepsilon^3 \frac{\eta(1+\eta)}{(2+\eta)^2} m^3 \ge 2m^3$, again contradicting~\eqref{eq:empty-cubic}. Hence $m \le (2+\eta)/\varepsilon$.
+\end{itemize}
+Choosing one sample point from each minimal trace $F_a \in \mathcal{M}$ produces a strong $\varepsilon$-net $N \subseteq P$ of size $|N| \le m$, completing the proof.
+\end{proof}
+
+\subsection{Non-Edge Double Counting and Optimal Constant \texorpdfstring{$8$}{8} for \texorpdfstring{$4$}{4}-Polytopes}\label{subsec:4d-facets}
+
+Embed vertices $p \in \R^4$ homogenously as $\hat{p} := (p, 1) \in \R^5$. For a finite point set $V \subset \R^4$ whose vertices are pairwise separable by nonnegative affine supporting forms, an unordered pair $e = \{u, v\} \in \binom{V}{2}$ is an \emph{exposed edge} of $\conv(V)$ if there exists $w \in \R^5$ such that $\langle \hat{p}, w\rangle \ge 0$ for all $p \in V$ and $\{p \in V : \langle \hat{p}, w\rangle = 0\} = \{u, v\}$.
+
+\begin{lemma}[Non-Edge Pairs Lie in at Most Two Incomparable Facets]\label{lem:nonedge-two}
+Let $V \subset \R^4$ be the vertex set of a full-dimensional convex $4$-polytope $Q$ (or any finite point set with pairwise affine vertex separation), and let $\mathcal{F}$ be any family of pairwise incomparable affine support traces on $V$. Every non-edge pair $t = \{u, v\} \in \binom{V}{2} \setminus E(Q)$ is contained in at most two traces of $\mathcal{F}$.
+\end{lemma}
+
+\begin{proof}
+By the exact same $5$D linear-independence argument as Lemma~\ref{lem:empty-k33} (\texttt{support\_traces\_k33}), no three distinct traces $F_a, F_b, F_c \in \mathcal{F}$ (with nonnegative supporting functionals $W_a, W_b, W_c \in \R^5$) can share three vertices of $V$: $|F_a \cap F_b \cap F_c| \le 2$. If a non-edge pair $t = \{u, v\}$ satisfied $t \subseteq F_a \cap F_b \cap F_c$ for three distinct traces, then $|t| = 2 \ge |F_a \cap F_b \cap F_c|$ would force $F_a \cap F_b \cap F_c = t$. Setting $W := W_a + W_b + W_c \in \R^5$ would then satisfy $\langle \hat{p}, W\rangle \ge 0$ for all $p \in V$, with equality $\langle \hat{p}, W\rangle = 0$ if and only if $\langle \hat{p}, W_a\rangle = \langle \hat{p}, W_b\rangle = \langle \hat{p}, W_c\rangle = 0$, i.e., $p \in F_a \cap F_b \cap F_c = t$. Thus $W$ would expose $t = \{u, v\}$ as an edge of $Q$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:empty-and-4d}(2) (Inequality~\eqref{eq:4d-facet-budget})]
+Let $Q \subset \R^4$ be a full-dimensional convex $4$-polytope with $f_0 = n \ge 5$ vertices, $f_1 = |E(Q)|$ edges, $f_2$ two-dimensional ridges, and $f_3$ three-dimensional facets. For each facet $F$ of $Q$, let $k_F := |V(F)| \ge 4$, $e_F := |E(F)| = |\binom{V(F)}{2} \cap E(Q)|$, $r_F$ be the number of $2$-faces of $F$, and $D_F := \binom{k_F}{2} - e_F$ be the number of non-edges of $Q$ contained in $V(F)$.
+
+By Lemma~\ref{lem:nonedge-two}, double counting non-edge pairs across facets gives
+\begin{equation}\label{eq:nonedge-sum}
+  \sum_{F} D_F \;\le\; 2\left(\binom{n}{2} - f_1\right).
+\end{equation}
+We use the Euler relations for convex polytopes and the fact that each ridge belongs to two facets~\cite{Zie95}. Each $3$-dimensional facet $F$ is a convex $3$-polytope satisfying the $3$D Euler relation $k_F - e_F + r_F = 2$. Substituting $e_F = k_F + r_F - 2$ into $\binom{k_F}{2} = D_F + e_F$ yields the exact facet identity
+\[
+  k_F(k_F - 3) \;=\; 2\binom{k_F}{2} - 2k_F \;=\; 2(D_F + k_F + r_F - 2) - 2k_F \;=\; 2D_F + 2r_F - 4.
+\]
+Summing over all $f_3$ facets, substituting~\eqref{eq:nonedge-sum}, the ridge-facet incidence identity $\sum_F r_F = 2f_2$ (every $2$-face of $Q$ lies in exactly two $3$-facets), and the $4$D Euler relation $n - f_1 + f_2 - f_3 = 0$ gives
+\[
+  \sum_{F} k_F(k_F - 3)
+  \;=\; 2\sum_F D_F + 2\sum_F r_F - 4f_3
+  \;\le\; 4\binom{n}{2} - 4f_1 + 4f_2 - 4f_3
+  \;=\; 2n(n - 1) - 4n
+  \;=\; 2n(n - 3).
+\]
+Now fix any integer $r \ge 3$ and set $s := \max(4, r)$. Every facet $F$ satisfies $k_F \ge 4$, so $k_F \ge r \iff k_F \ge s$, in which case $k_F(k_F - 3) \ge s(s - 3) > 0$. Moreover, $4s(s - 3) - r^2 \ge 0$ for all $r \ge 3$ (at $r = 3, s = 4$: $16 - 9 = 7 > 0$; for $r \ge 4, s = r$: $3r^2 - 12r = 3r(r-4) \ge 0$). Markov's inequality therefore gives
+\[
+  \big|\{F : k_F \ge r\}\big| \;\le\; \frac{1}{s(s-3)}\sum_{F:\,k_F \ge s} k_F(k_F - 3) \;\le\; \frac{2n(n-3)}{s(s-3)} \;\le\; \frac{8n(n-3)}{r^2}.
+\]
+\end{proof}
+
+\subsection{Unconditional Sharpness of Constant \texorpdfstring{$8$}{8} on the Real \texorpdfstring{$4$}{4}D Moment Curve}\label{subsec:moment4-sharp}
+
+\begin{proposition}[Unconditional Gale Realization and Sharpness of Constant $8$]\label{prop:moment4-sharp}
+For every integer $n \ge 5$, let $V_n := \{\gamma_4(0), \gamma_4(1), \dots, \gamma_4(n-1)\} \subset \R^4$ where $\gamma_4(t) := (t, t^2, t^3, t^4)$. Then:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Complete $2$-neighborliness:} Every pair $\{\gamma_4(i), \gamma_4(j)\}$ ($0 \le i < j < n$) is strictly exposed by the nonnegative quartic affine form $P_{i,j}(t) := (t - i)^2(t - j)^2$, so $|E(\conv(V_n))| = \binom{n}{2}$.
+  \item \textbf{$n(n-3)/2$ exposed tetrahedral facets:} The $\binom{n-2}{2}$ interior Gale quartics $Q^{\mathrm{int}}_{a,b}(t) := (t - a)(t - a - 1)(t - b - 1)(t - b - 2)$ ($0 \le a < b < n - 2$) and the $n - 3$ boundary Gale quartics $Q^{\mathrm{bd}}_c(t) := t(t - c - 1)(t - c - 2)(n - 1 - t)$ ($0 \le c < n - 3$) are nonnegative on $\{0, 1, \dots, n-1\}$ and cut out $\binom{n-2}{2} + (n - 3) = \frac{n(n-3)}{2}$ pairwise incomparable $4$-vertex traces, satisfying all $3$D and $4$D Euler identities with $f_0 = n$, $f_1 = \binom{n}{2}$, $f_2 = n(n-3)$, and $f_3 = \frac{n(n-3)}{2}$.
+  \item \textbf{Sharpness of $8$ (and $\Sph^3$-inscribed counterpart):} At $r = 4$, $4^2 \cdot |\{F : k_F \ge 4\}| = 16 \cdot \frac{n(n-3)}{2} = 8n(n-3)$, so no constant $C < 8$ can replace $8$ in $r^2 f_{\ge r} \le C n(n-3)$ (nor even in $r^2 f_{\ge r} \le C n^2$, as $\frac{8n(n-3)}{n^2} \to 8$). Replacing $\gamma_4(t)$ by the spherical trigonometric curve $\sigma_4(\theta_i) := \frac{1}{\sqrt{2}}(\cos\theta_i, \sin\theta_i, \cos 2\theta_i, \sin 2\theta_i) \in \Sph^3$ ($0 < \theta_0 < \dots < \theta_{n-1} < \pi$) realizes the same $\frac{n(n-3)}{2}$ tetrahedral facets on $\Sph^3$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Every polynomial of degree $4$ in $t$ is an affine linear functional $a_0 + a_1 t + a_2 t^2 + a_3 t^3 + a_4 t^4$ on $\gamma_4(t) \in \R^4$. For any integer $k \in \Z$ and any $t \in \Z$, $(t - k)(t - k - 1) \ge 0$ because no integer lies strictly between $k$ and $k + 1$, with equality iff $t \in \{k, k+1\}$. Hence $Q^{\mathrm{int}}_{a,b}(t) \ge 0$ for all $t \in \Z$, vanishing on $\{0, \dots, n-1\}$ exclusively at the four strictly ordered indices $a < a+1 < b+1 < b+2 \le n-1$ (since $a < b$ implies $a + 1 < b + 1$). Similarly, for $0 \le t \le n-1$, $t(n - 1 - t) \ge 0$, so $Q^{\mathrm{bd}}_c(t) \ge 0$ on $\{0, \dots, n-1\}$ and vanishes exclusively at $0 < c+1 < c+2 < n-1$. Distinct pairs $(a, b)$ and distinct $c$ yield distinct $4$-element subsets: an interior trace with $a > 0$ or $b < n - 3$ misses $0$ or $n - 1$, while the sole interior trace containing both $0$ and $n - 1$ is $\{0, 1, n-2, n-1\}$ ($a = 0, b = n - 3$), whose middle indices satisfy $(n - 2) - 1 = n - 3 \ge 2$ for $n \ge 5$ and therefore never collide with the consecutive middle pair $\{c+1, c+2\}$ of any boundary trace $\{0, c+1, c+2, n-1\}$. Thus we obtain $\binom{n-2}{2} + (n - 3) = \frac{n(n-3)}{2}$ distinct $4$-vertex exposed traces, each having $e_F = \binom{4}{2} = 6$ exposed edges and $r_F = 4$ triangular ridges, satisfying $4 - 6 + 4 = 2$, $\sum r_F = 2n(n-3) = 2f_2$, and $n - \binom{n}{2} + n(n-3) - \frac{n(n-3)}{2} = 0$. To see that the listed facets exhaust the moment-curve facets, note that any five distinct samples are affinely independent by the Vandermonde determinant. A facet therefore has four vertices, and its supporting quartic has four simple roots there. Its sign on the other sample indices is constant precisely for two disjoint adjacent pairs in the cyclic order. Indeed, with positive leading coefficient no sample can lie between the first two or last two roots. With negative leading coefficient the outer roots must be the two endpoints and the middle roots consecutive. These are exactly the two lists above.
+
+For the spherical curve set $t=\tan(\theta/2)$. Multiplication by $(1+t^2)^2>0$ sends the five functions $1,\cos\theta,\sin\theta,\cos2\theta,\sin2\theta$ to a basis of the polynomials of degree at most four (they are linearly independent and the space has dimension five). Thus each supporting quartic and its sign pattern transfer to the spherical curve, where $t$ has the same order as $\theta$.
+
+A common stereographic pole outside a facet's closed outward cap projects that cap to a bounded empty ball. No pole distinct from the vertices works for all facets at once. Such a pole would lie in every inward halfspace and hence in the polytope, whose intersection with $\Sph^3$ consists only of its vertices by strict convexity of the Euclidean ball. The sharpness assertion here concerns four-dimensional facets.
+\end{proof}
+
+\section{Nonempty Balls Breaking \texorpdfstring{$2/\varepsilon$}{2/epsilon}, Small-\texorpdfstring{$N$}{N} Extremals, and Four-Tier Separations}\label{sec:grail-sep}
+
+In this section we prove Theorem~\ref{thm:grail-and-sep}: Subsection~\ref{subsec:grail-ladder} establishes the tetrahedral-and-planar exact decomposition and certifies the integer ladder $P_{19,4}, P_{28,5}, P_{25,6} \subset \Z^3$ exceeding $2/\varepsilon$; Subsection~\ref{subsec:small-r3} proves the balanced $3+3$ Radon ceiling $H_N \le N - 3$ and determines $(H_6, H_7, H_8) = (3, 4, 5)$; and Subsection~\ref{subsec:four-tier} proves all four coordinate-free minimum-vertex separations in~\eqref{eq:four-tier-chain}.
+
+\subsection{Tetrahedral Decomposition and the Certified \texorpdfstring{$\Z^3$}{Z3} Ladder Above \texorpdfstring{$2/\varepsilon$}{2/epsilon}}\label{subsec:grail-ladder}
+
+We first record why $r = 2$ can never reach $2/\varepsilon$, and how general-position $r$-point ball traces are generated and certified without floating-point arithmetic.
+
+\begin{proposition}[Quadratic-Absorbing Tetrahedral Perturbation and $r = 2$ Ceiling]\label{prop:tet-decomp}
+\leavevmode
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \textbf{Universal $r = 2$ bound:} For every $N$-point set $P \subset \R^3$ ($N \ge 2$), deleting any single point leaves an $(N-1)$-element subset hitting every subset of size $\ge 2$, so $\tau_{\mathcal{B}_3}(P, 2/N)\cdot(2/N) \le \frac{2(N-1)}{N} = 2 - \frac{2}{N} < 2$.
+  \item \textbf{Complete general-position $r$-ball decomposition:} Let $P \subset \R^3$ have at least four points and be in general position (no $4$ coplanar, no $5$ cospherical). A subset $E \in \binom{P}{r}$ equals $B \cap P$ for some bounded open ball $B \subset \R^3$ if and only if either (i) there exists $Q \in \binom{P}{4}$ with circumsphere $B(c_Q, R_Q)$ and interior $I_Q := P \cap B(c_Q, R_Q)$ such that $E = I_Q \cup S_{\mathrm{sub}}$ for some $S_{\mathrm{sub}} \subseteq Q$, or (ii) there exists $T \in \binom{P}{3}$ and an open halfspace $H_T^\sigma$ bounded by $\aff(T)$ with $I_T^\sigma := P \cap H_T^\sigma$ such that $E = I_T^\sigma \cup S_{\mathrm{sub}}$ for some $S_{\mathrm{sub}} \subseteq T$. In case~(i), when $P \subset \Z^3$, solving the nonsingular $4 \times 4$ rational linear system $2\langle \delta c, q - c_Q\rangle + \delta\rho = \pm 1$ ($+1$ on $S_{\mathrm{sub}}$, $-1$ on $Q \setminus S_{\mathrm{sub}}$) and setting $c'(\eta) := c_Q + \eta\,\delta c$, $R'^2(\eta) := R_Q^2 + \eta\,\delta\rho + \eta^2\|\delta c\|_2^2$ satisfies the exact quadratic-cancellation identity
+  \[
+    \|p - c'(\eta)\|_2^2 - R'^2(\eta) \;=\; \big(\|p - c_Q\|_2^2 - R_Q^2\big) - \eta\big(2\langle \delta c, p - c_Q\rangle + \delta\rho\big) \qquad (\forall\, p \in \R^3),
+  \]
+  producing an exact rational ball $B(c'(\eta), R'(\eta))$ cutting out $E$ for all sufficiently small $\eta \in \Q_{>0}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For part~(2), write a ball test as $\|p\|^2+a\cdot p+b<0$. On a finite sample we may shrink a realizing ball slightly so all signs are strict, including on the excluded points. The weak inequalities obtained by closing that sign cell define a nonempty polyhedron in $(a,b)\in\R^4$. It contains no line: a direction of lineality would vanish on all rows $(p,1)$, which span $\R^4$ by general position. Hence the polyhedron has a vertex, with four independent active rows. These determine a sphere through four affinely independent points $Q$. Its radius is positive, and no fifth point is on the sphere. All signs off $Q$ are unchanged. This proves necessity, in fact using case~(i) alone.
+
+Conversely, in case~(i) the four rows $(2(q-c_Q),1)$ are independent. Solve for the prescribed signs on $Q$ and apply the displayed quadratic-cancellation identity with $\eta>0$ small enough to preserve the radius and every sign off $Q$. For integer samples the coefficients and $\eta$ can be taken rational, giving a rational center and squared radius. For samples of at most three points the traces can be described directly. Balls shatter three noncollinear points (the finite halfspace traces already suffice), and on collinear samples the possible traces are exactly the consecutive blocks, including the empty block. In case~(ii) of the stated decomposition, perturb the defining affine form by a small multiple of an affine form taking chosen signs on the three noncollinear boundary points. Preserve all other signs by finiteness, then realize the resulting strict halfspace trace by a bounded open ball as in Section~\ref{subsec:background}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:grail-and-sep}(1)]
+The explicit integer point sets $P_{19,4}, P_{28,5}, P_{25,6} \subset \Z^3$ are listed in Appendix~\ref{app:coords}, and their verified invariants are summarized in Table~\ref{tab:grail-ladder}. For each instance $(P_{N,r}, r)$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Full-sample ball verification:} Each certified rational open ball $b = (s, \tilde{c}, \tilde{\rho})$ (representing $s\|p\|_2^2 - 2\langle \tilde{c}, p\rangle < \tilde{\rho}$ with integer scale $s > 0$) is checked over \emph{all} $N$ points of $P_{N,r}$ to verify that its trace $T_b := \{i \in [N] : p_i \in B_b\}$ has cardinality $|T_b| \ge r$ (in fact $|T_b| = r$) and omits no interior sample point.
+  \item \emph{Exact integral hitting number $\tau$:} On the lower-bound side, an explicit finite branching tree (\texttt{verifyExactLowerBound}) proves that every subset $S \subseteq P_{N,r}$ of size $|S| \le \tau - 1$ misses at least one certified full-intersection $r$-ball. On the upper-bound side (\texttt{verifyExactUpperBound}), an explicit $\tau$-element subset $N^* \subseteq P_{N,r}$ is paired with rational $4$D-paraboloid Radon-core certificates blocking every $r$-element subset of $P_{N,r} \setminus N^*$ from being separated from $N^*$, proving via Theorem~\ref{thm:grail-and-sep} (\texttt{certified\_upper\_bound\_semantic}) that $N^*$ hits \emph{every} continuous open ball $B \subset \R^3$ containing at least $r$ points of $P_{N,r}$.
+  \item \emph{Exact fractional hitting optimum $\tau_{\LP} = N/r$:} Assigning weight $x_i = 1/r$ to each of the $N$ points gives a primal fractional hitting solution of cost $N/r$. Conversely, an explicit nonnegative rational weight vector $y$ supported on at most $N$ certified $r$-balls (e.g., the $10$-ball table with weights in multiples of $1/4$ for $P_{19,4}$ in Table~\ref{tab:p19-dual}) satisfies $\sum_{e \ni i} y_e = 1$ for every vertex $i \in [N]$ and $\sum_e y_e = N/r$. By LP weak duality (\texttt{certified\_dual\_lp\_weak\_duality}), $\tau_{\LP} = N/r$ identically, yielding $\frac{\tau}{\tau_{\LP}} = \tau \cdot \frac{r}{N} = \frac{40}{19}, \frac{15}{7}, \frac{54}{25}$ for $(N, r) = (19, 4), (28, 5), (25, 6)$.
+\end{enumerate}
+For any integer $t \ge 1$, let $D$ exceed the maximum diameter of the $838$ certified rational witness balls on $P_{25,6}$ plus the diameter of $P_{25,6}$, and form $P^{(t)} := \bigcup_{j=0}^{t-1} (P_{25,6} + (3jD, 0, 0))$ ($|P^{(t)}| = 25t$). At $\varepsilon = \frac{6}{25t}$, each translate's $838$ witness balls contain $6 = \varepsilon |P^{(t)}|$ points and are pairwise disjoint from all other translates, forcing every strong $\varepsilon$-net to pick at least $9$ points per translate ($|N| \ge 9t$), so $\varepsilon |N| \ge \frac{6}{25t}\cdot 9t = \frac{54}{25} = 2.16$. Finally, restricting $P_{19,4}$ to its $65$ empty circumspheres reduces $\tau$ from $10$ down to $7$ ($\tau\varepsilon = 28/19 \approx 1.4737$).
+\end{proof}
+
+\begin{table}[t]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrrc@{}}
+\toprule
+\textbf{Instance ($\subset \Z^3$)} & $N$ & $r$ & \textbf{$r$-Ball Traces} & \textbf{Exact $\tau$} & \textbf{Exact $\tau_{\LP}$} & \textbf{Dual Supp.} & \textbf{$\tau\varepsilon$} & \textbf{Lean~4 Kernel Audit} \\
+\midrule
+$P_{6,3}$ (\texttt{n6r3}) & $6$ & $3$ & $19$ & $3$ & $2$ & --- & $3/2 = 1.5000$ & \texttt{decide} $\checkmark$ \\
+$P_{7,3}$ (\texttt{n7r3}) & $7$ & $3$ & $24$ & $4$ & $\le 7/3$ & --- & $12/7 \approx 1.7143$ & \texttt{decide} $\checkmark$ \\
+$P_{8,3}$ (\texttt{n8r3}) & $8$ & $3$ & $36$ & $5$ & $\le 8/3$ & --- & $15/8 = 1.8750$ & \texttt{decide} $\checkmark$ \\
+\midrule
+\textbf{$P_{19,4}$ (\texttt{n19r4})} & $19$ & $4$ & $310$ {\footnotesize ($65$ empty)} & $\mathbf{10}$ {\footnotesize (empty: $7$)} & $\mathbf{19/4}$ & $10$ balls & $\mathbf{40/19 \approx 2.1053}$ & \texttt{decide} $\checkmark$ \\
+\textbf{$P_{28,5}$ (\texttt{n28r5})} & $28$ & $5$ & $843$ {\footnotesize ($0$ empty)} & $\mathbf{12}$ & $\mathbf{28/5}$ & $28$ balls & $\mathbf{15/7 \approx 2.1429}$ & \texttt{decide} $\checkmark$ \\
+\textbf{$P_{25,6}$ (\texttt{n25r6})} & $25$ & $6$ & $838$ {\footnotesize ($0$ empty)} & $\mathbf{9}$ & $\mathbf{25/6}$ & $25$ balls & $\mathbf{54/25 = 2.1600}$ & \texttt{decide} $\checkmark$ \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Summary of the six machine-verified $\Z^3$ configurations (\texttt{holy\_grail\_continuous\_3d\_balls\_ladderF} and \texttt{exact\_continuous\_H6\_H7\_H8\_theoremF}). Every ball certificate passes full-sample intersection checking over $P_{N,r}$, and every upper bound holds over all continuous open balls in $\R^3$.}
+\label{tab:grail-ladder}
+\end{table}
+
+\subsection{Balanced \texorpdfstring{$3 + 3$}{3 + 3} Radon Partitions and Exact Small-\texorpdfstring{$N$}{N} Hitting Numbers}\label{subsec:small-r3}
+
+\begin{lemma}[Universal Balanced $3 + 3$ Radon Partition and Two-Ball Exclusion in $\R^3$]\label{lem:balanced-6pt}
+Every $6$-point sequence $P_6 = (p_1, \dots, p_6)$ in $\R^3$ (allowing arbitrary degeneracies) admits a partition of $\{1, \dots, 6\}$ into two disjoint $3$-element index sets $U \sqcup V = \{1, \dots, 6\}$ ($|U| = |V| = 3$) such that $\conv\{p_i : i \in U\} \cap \conv\{p_j : j \in V\} \neq \emptyset$. Consequently, $U$ and $V$ cannot both be realized as open-ball intersections on $P_6$: at least one $W \in \{U, V\}$ satisfies that no open ball $B \subset \R^3$ contains $\{p_i : i \in W\}$ while missing $\{p_j : j \in \{1,\dots,6\} \setminus W\}$.
+\end{lemma}
+
+\begin{proof}
+Consider first the $5$ points $p_1, \dots, p_5 \in \R^3$. By Radon's theorem~\cite{Rad21} in $\R^3$, there exists a nonzero vector $\alpha = (\alpha_1, \dots, \alpha_5) \in \R^5$ satisfying $\sum_{i=1}^5 \alpha_i = 0$ and $\sum_{i=1}^5 \alpha_i p_i = 0$. Let $I_+ := \{i \le 5 : \alpha_i > 0\}$ and $I_- := \{i \le 5 : \alpha_i < 0\}$.
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item If $|I_+| \le 3$ and $|I_-| \le 3$, appending index $6$ and any zero-weight indices of $\{1,\dots,5\} \setminus (I_+ \cup I_-)$ pads $I_+$ and $I_-$ to disjoint $3$-element sets $U \sqcup V = \{1, \dots, 6\}$ with nonnegative weights (not all zero) summing equally on both sides, giving $\conv\{p_i : i \in U\} \cap \conv\{p_j : j \in V\} \neq \emptyset$.
+  \item Otherwise $\max(|I_+|, |I_-|) = 4$; replacing $\alpha$ by $-\alpha$ if needed, let $I_+ = \{i_{\mathrm{cen}}\}$ and $I_- = \{t_1, t_2, t_3, t_4\}$, so $p_{i_{\mathrm{cen}}} = \sum_{k=1}^4 a_k p_{t_k}$ with $a_k > 0$ and $\sum_{k=1}^4 a_k = 1$. Now consider the $5$ points $\{p_{t_1}, p_{t_2}, p_{t_3}, p_{t_4}, p_6\} \subset \R^3$, which admit a nonzero affine dependence $\sum_{k=1}^4 \nu_k p_{t_k} + \nu_5 p_6 = 0$ ($\sum_{k=1}^4 \nu_k + \nu_5 = 0$). If $\nu_5 = 0$, then $\{p_{t_1}, \dots, p_{t_4}\}$ are coplanar and admit a $4$-point Radon partition whose sides have sizes $\le 3$ (in fact $2+2$ or $1+3$, and in the $1+3$ case $p_{t_4} = \sum_{k=1}^3 b_k p_{t_k}$ eliminates $p_{t_4}$ against $p_{i_{\mathrm{cen}}}$ or pads directly with $\{i_{\mathrm{cen}}, 6\}$ to $3+3$). If $\nu_5 \neq 0$, write $p_6 = \sum_{k=1}^4 c_k p_{t_k}$ with $\sum_{k=1}^4 c_k = 1$, permute $\{1,2,3,4\}$ so that $\frac{c_1}{a_1} \le \frac{c_2}{a_2} \le \frac{c_3}{a_3} \le \frac{c_4}{a_4}$, and eliminate $p_{t_2}$ via
+  \[
+    a_2 p_6 - c_2 p_{i_{\mathrm{cen}}} + (c_2 a_1 - a_2 c_1) p_{t_1} \;=\; (a_2 c_3 - c_2 a_3) p_{t_3} + (a_2 c_4 - c_2 a_4) p_{t_4}.
+  \]
+  The ordering of the ratios makes the coefficients of $p_{t_1},p_{t_3},p_{t_4}$ nonnegative on the indicated sides. If $c_2\ge0$, move $c_2p_{i_{\mathrm{cen}}}$ to the right and place $t_2$ on the left with weight zero. This gives the triples $\{6,t_1,t_2\}$ and $\{i_{\mathrm{cen}},t_3,t_4\}$. If $c_2<0$, leave $-c_2p_{i_{\mathrm{cen}}}$ on the left and place $t_2$ on the right with weight zero. In either case the coefficients on each side are nonnegative. Their total masses agree by $\sum a_k=\sum c_k=1$ and are positive because $p_6$ has weight $a_2>0$. Normalizing gives a common point of the two convex hulls.
+\end{itemize}
+
+Now suppose for contradiction that open balls $B(c_U, R_U)$ and $B(c_V, R_V)$ existed such that $\{p_i : i \in U\} \subset B(c_U, R_U)$, $\{p_j : j \in V\} \cap B(c_U, R_U) = \emptyset$, $\{p_j : j \in V\} \subset B(c_V, R_V)$, and $\{p_i : i \in U\} \cap B(c_V, R_V) = \emptyset$. Subtracting their squared-distance potentials cancels $\|x\|_2^2$ identically, yielding the \emph{affine linear} function on $\R^3$
+\[
+  \Delta(x) \;:=\; \big(R_U^2 - \|x - c_U\|_2^2\big) - \big(R_V^2 - \|x - c_V\|_2^2\big)
+  \;=\; 2\langle c_U - c_V,\, x\rangle + \big(R_U^2 - R_V^2 - \|c_U\|_2^2 + \|c_V\|_2^2\big).
+\]
+Then $\Delta(p_i) > 0$ for all $i \in U$ and $\Delta(p_j) < 0$ for all $j \in V$. Evaluating the affine function $\Delta$ at a common point $z \in \conv\{p_i : i \in U\} \cap \conv\{p_j : j \in V\}$ yields $0 < \Delta(z) < 0$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:grail-and-sep}(2)]
+Let $P \subset \R^3$ be any set of $N \ge 6$ distinct points. Choose any $6$-element subset $P_6 \subseteq P$, and let $P_6 = P_U \sqcup P_V$ ($|P_U| = |P_V| = 3$) be the partition guaranteed by Lemma~\ref{lem:balanced-6pt}, where without loss of generality no open ball in $\R^3$ can contain $P_U$ while missing $P_V$. Define $N^* := P \setminus P_U$. Then $|N^*| = N - 3$ and $P_V \subseteq N^*$. For any open ball $B \subset \R^3$ satisfying $|B \cap P| \ge 3$, if $B \cap N^* = \emptyset$ then $B \cap P \subseteq P \setminus N^* = P_U$; since $|P_U| = 3$, this forces $B \cap P = P_U$, meaning $B$ contains $P_U$ and misses $P_V \subseteq N^*$, contradicting Lemma~\ref{lem:balanced-6pt}. Thus $N^*$ is a valid strong $(3/N)$-net of size $N - 3$, proving $H_N \le N - 3$ for all $N \ge 6$ (in particular $H_6 \le 3$, $H_7 \le 4$, $H_8 \le 5$, and $H_9 \le 6$).
+
+Matching lower bounds $H_6 \ge 3$, $H_7 \ge 4$, and $H_8 \ge 5$ are certified by the explicit integer configurations $P_{6,3}, P_{7,3}, P_{8,3} \subset \Z^3$ in Table~\ref{tab:grail-ladder} and Appendix~\ref{app:coords} (\texttt{exact\_continuous\_H6\_H7\_H8\_theoremF}): on $P_{6,3}$, $19$ of the $\binom{6}{3} = 20$ triples are realized by rational open balls (every four-element set thus contains a realized triple, and $\tau = 6 - 3 = 3$); on $P_{7,3}$ ($24$ realized $3$-ball traces) and $P_{8,3}$ ($36$ realized $3$-ball traces), every $4$-element subset contains at least one realized $3$-ball trace, so the largest subset containing no such trace has size $3$, giving $\tau(P_{7,3}, 3/7) = 7 - 3 = 4$ and $\tau(P_{8,3}, 3/8) = 8 - 3 = 5$. Appending $(1000, 1501, 2309)$ to $P_{8,3}$ gives a $9$-point configuration with $48$ realized $3$-ball traces and $\tau \ge 5$, so $5 \le H_9 \le 6$.
+\end{proof}
+
+\subsection{Coordinate-Free Minimal-Vertex Separations Across All Four Tiers}\label{subsec:four-tier}
+
+\begin{proof}[Proof of Theorem~\ref{thm:grail-and-sep}(3)]
+We establish each of the four exact minimum separating vertex counts in~\eqref{eq:four-tier-chain}, matching the twelve machine-checked theorems in \texttt{GaussianAndSeparations.lean}:
+
+\paragraph{Tier~1: $\mathcal{B}_2 \subsetneq_{n^* = 4} \mathcal{E}_{[5/6,\,6/5]}$.}
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \emph{Universal impossibility for $\mathcal{B}_2$ at $n = 4$ (\texttt{universal\_no\_4pts\_shattered\_by\_disksF}):} Given any $4$ planar points $p_1, \dots, p_4 \in \R^2$ (including collinear or coincident points), Radon's theorem in $\R^2$ partitions $\{1,2,3,4\} = I \sqcup J$ ($I, J \neq \emptyset$) with $\conv\{p_i : i \in I\} \cap \conv\{p_j : j \in J\} \neq \emptyset$. Subtracting the squared-distance potentials of two hypothetical separating open disks $D_I$ and $D_J$ cancels $x^2 + y^2$ identically, leaving an affine function on $\R^2$ strictly positive on $I$ and strictly negative on $J$, a contradiction. Thus $\mathcal{B}_2$ shatters no $4$-point set.
+  \item \emph{Positive realization by $\mathcal{E}_{[5/6,\,6/5]}$ at $n = 4$ (\texttt{exists\_4pts\_shattered\_by\_6\_5\_fat\_ellipsesF}):} On the diamond $P_{\diamond} = \{(1,0), (-1,0), (0,1), (0,-1)\} \subset \Z^2$, open disks already realize $14$ of the $16$ subsets (all except the two opposite diagonal pairs). The horizontal pair $\{(\pm 1, 0)\}$ is cut out by $\frac{x^2}{(11/10)^2} + \frac{y^2}{(23/24)^2} < 1$, which has aspect ratio $\frac{11/10}{23/24} = \frac{132}{115} < \frac{138}{115} = \frac{6}{5}$, evaluates to $\frac{100}{121} < 1$ on $(\pm 1, 0)$, and evaluates to $\frac{576}{529} > 1$ on $(0, \pm 1)$; swapping the axes cuts out $\{(0, \pm 1)\}$.
+  \item \emph{Minimality $n^* = 4$ (\texttt{universal\_3pts\_disk\_eq\_axis\_ellipseF}):} For \emph{any} $3$ points $P = \{p_1, p_2, p_3\} \subset \R^2$, $\mathcal{B}_2|_P = \mathcal{E}_{\mathrm{axis}}|_P$: if $p_1, p_2, p_3$ are not collinear, open disks shatter all $2^3 = 8$ subsets; if $p_1, p_2, p_3$ lie on a line $\ell$, restricting any open ellipse $E \in \mathcal{E}_{\mathrm{axis}}$ to $\ell$ gives a strictly convex univariate quadratic $q(t) < 0$ whose sublevel set is a single open interval along $\ell$, and every open interval along $\ell$ is equally cut out by an open disk centered on $\ell$ (while coincident points always share identical membership).
+\end{itemize}
+
+\paragraph{Tier~2: $\mathcal{E}_{\mathrm{axis}} \subsetneq_{n^* = 5} \mathcal{B}_3$ via the $26$-edge hypergraph $\mathcal{H}_{5,\le 3}$.}
+Notice first that $n^*(\mathcal{E}_{\mathrm{axis}}, \mathcal{B}_3) \ge 5$ because $\mathcal{E}_{\mathrm{axis}}$ already shatters $P_{\diamond}$ ($|P_{\diamond}| = 4$, realizing $2^4 = 16$ subsets). At $n = 5$, $\VCdim(\mathcal{E}_{\mathrm{axis}}) = \VCdim(\mathcal{B}_3) = 4$ (proved universally via linear dependence in $\R^5$ in \texttt{universal\_no\_5pts\_shattered\_by\_axis\_ellipsesF} and \texttt{universal\_no\_5pts\_shattered\_by\_3d\_ballsF}), so both families realize at most $\sum_{k=0}^4 \binom{5}{k} = 31$ subsets on $5$ points. Nevertheless, consider $\mathcal{H}_{5,\le 3} := \{S \subseteq \{1,\dots,5\} : |S| \le 3\}$ ($|\mathcal{H}_{5,\le 3}| = 1 + 5 + 10 + 10 = 26$):
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \emph{Positive realization in $\mathcal{B}_3$ (\texttt{exists\_5pts\_in\_F3\_realizing\_H5\_le3\_by\_3d\_ballsF}):} Place $p_0 = (0,0,0)$ at the centroid of the regular integer tetrahedron $p_1 = (2,2,2)$, $p_2 = (2,-2,-2)$, $p_3 = (-2,2,-2)$, $p_4 = (-2,-2,2)$. Explicit integer balls (lines 132--164 of \texttt{GaussianAndSeparations.lean}) realize all $31$ subsets of $\{p_0, \dots, p_4\}$ except the outer $4$-tuple $\{p_1,p_2,p_3,p_4\}$, and in particular realize all $26$ subsets in $\mathcal{H}_{5,\le 3}$.
+  \item \emph{Universal impossibility for $\mathcal{E}_{\mathrm{axis}}$ on ANY $5$ planar points (\texttt{universal\_no\_5pts\_realizes\_H5\_le3\_by\_axis\_ellipsesF}):} Suppose for contradiction that $P = \{p_1, \dots, p_5\} \subset \R^2$ ($p_i = (x_i, y_i)$) realized all $26$ subsets of $\mathcal{H}_{5,\le 3}$ via $\mathcal{E}_{\mathrm{axis}}$. Note that singletons $\{p_i\} \in \mathcal{H}_{5,\le 3}$ force $p_1, \dots, p_5$ to be pairwise distinct. Form the $5 \times 5$ matrix $M$ whose $i$-th column is $\phi(p_i) := (1, x_i, y_i, x_i^2, y_i^2)^\top$:
+  \begin{enumerate}[label=(\alph*),leftmargin=1.6em,itemsep=1pt]
+    \item \emph{Branch~A ($\mathrm{rank}(M) \le 4$):} Pick a nonzero $\gamma \in \ker(M)$. Since the first row of $M$ is $(1,\dots,1)$, $\sum_{i=1}^5 \gamma_i = 0$, so $S_+ := \{i : \gamma_i > 0\}$ and $S_- := \{i : \gamma_i < 0\}$ are disjoint and nonempty, with $\min(|S_+|, |S_-|) \le 2$. Replacing $\gamma$ by $-\gamma$ if needed, $|S_+| \in \{1, 2\}$, so $S_+ \in \mathcal{H}_{5,\le 3}$. Yet any open ellipse $E \in \mathcal{E}_{\mathrm{axis}}$ has quadratic potential $L_E(x, y) = G + Dx + Ey + Ax^2 + Cy^2$ ($A, C > 0$) satisfying $\sum_{i=1}^5 \gamma_i L_E(p_i) = (G,D,E,A,C) M\gamma = 0$; if $E \cap P = S_+$, then $L_E(p_i) < 0$ on $S_+$ and $L_E(p_j) \ge 0$ on $S_-$, forcing $\sum_{i=1}^5 \gamma_i L_E(p_i) < 0$, a contradiction.
+    \item \emph{Branch~B ($\mathrm{rank}(M) = 5$):} Solve the nonsingular linear system $M\gamma = (0, 0, 0, 1, 0)^\top$. Then $\sum_{i=1}^5 \gamma_i = 0$ and $\sum_{i=1}^5 \gamma_i x_i^2 = 1 > 0$, so $S_+ := \{i : \gamma_i > 0\}$ and $S_- := \{i : \gamma_i < 0\}$ are nonempty. For every $E \in \mathcal{E}_{\mathrm{axis}}$, $\sum_{i=1}^5 \gamma_i L_E(p_i) = A > 0$, which makes it impossible for $L_E$ to be $< 0$ on $S_+$ and $\ge 0$ on $S_-$; hence $S_+$ cannot be cut out by $\mathcal{E}_{\mathrm{axis}}$. If $|S_+| \le 3$, this directly contradicts $S_+ \in \mathcal{H}_{5,\le 3}$. The only remaining case is $|S_+| = 4$ and $|S_-| = 1$; relabeling, let $S_- = \{5\}$ and $S_+ = \{1,2,3,4\}$ ($\gamma_1,\dots,\gamma_4 > 0$, $\gamma_5 = -\sum_{i=1}^4 \gamma_i < 0$). Translating the coordinate origin to $p_5$ preserves $\sum_{i=1}^5 \gamma_i (y_i - y_5)^2 = \sum \gamma_i y_i^2 - 2y_5 \sum \gamma_i y_i + y_5^2 \sum \gamma_i = 0$, so $\sum_{i=1}^4 \gamma_i (y_i - y_5)^2 = 0$ with $\gamma_1, \dots, \gamma_4 > 0$ forces $y_1 = y_2 = y_3 = y_4 = y_5$. Thus all $5$ distinct points $p_1, \dots, p_5$ are collinear on the horizontal line $y = y_5$, on which open axis-parallel ellipses cut out only open intervals (at most $1 + \binom{5+1}{2} = 16 < 26$ subsets), contradicting realization of $\mathcal{H}_{5,\le 3}$.
+  \end{enumerate}
+\end{itemize}
+
+\paragraph{Tier~3: $\mathcal{B}_3 \subsetneq_{n^* = 5} \mathcal{C}(\Sph^3)$.}
+Open 3D balls shatter any non-coplanar $4$-tuple in $\R^3$ ($n^* \ge 5$, \texttt{exists\_4pts\_in\_F3\_shattered\_by\_3d\_ballsF}), while $\VCdim(\mathcal{B}_3) = 4$ rules out shattering any $5$ points in $\R^3$ (by $3$D Radon's theorem and two-ball potential subtraction, \texttt{universal\_no\_5pts\_shattered\_by\_3d\_ballsF}). In contrast, the $5$ affinely independent rational unit vectors on $\Sph^3 \subset \R^4$,
+\[
+  v_0 = (1,0,0,0), \quad
+  v_{1..4} = \left(-\frac{11}{43},\; \pm\frac{24}{43},\; \pm\frac{24}{43},\; \pm\frac{24}{43}\right) \quad (\text{even number of minus signs}),
+\]
+satisfy $\|v_i\|_2^2 = \frac{121 + 3\cdot 576}{1849} = 1$ and are shattered into all $2^5 = 32$ subsets by open spherical caps on $\Sph^3$ (\texttt{exists\_5pts\_on\_unit\_S3\_shattered\_by\_capsF}).
+
+\paragraph{Tier~4: $\mathcal{C}(\Sph^3) \subsetneq_{n^* = 6} \mathcal{H}_4$ via the $25$-edge complementary hypergraph $\mathcal{E}_{25}$.}
+Since $\mathcal{C}(\Sph^3)$ shatters $5$ points on $\Sph^3$, $n^*(\mathcal{C}(\Sph^3), \mathcal{H}_4) \ge 6$. On $6$ elements $\{0, 1, 2, 3, 4, 5\}$, define
+\[
+  \mathcal{E}_{25} \;:=\; \binom{\{0,\dots,5\}}{2} \;\cup\; \binom{\{0,1,2,3,4\}}{3},
+  \qquad |\mathcal{E}_{25}| \;=\; 15 + 10 \;=\; 25.
+\]
+Every $2$-element subset belongs to $\mathcal{E}_{25}$, and for every $3 + 3$ partition $A \sqcup B = \{0,\dots,5\}$, exactly one of $A, B$ misses element $5$ and therefore belongs to $\mathcal{E}_{25}$.
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \emph{Positive realization in $\mathcal{H}_4$ (\texttt{exists\_6pts\_in\_F4\_realizing\_E25\_by\_halfspacesF}):} Place $q_0, \dots, q_4 \in \R^4$ at the vertices of a regular $4$-simplex and place $q_5 := \frac{1}{5}(q_0 + q_1 + q_2 + q_3 + q_4)$ at their centroid. For any $S \in \mathcal{E}_{25}$, $S$ has size $2$ or ($|S| = 3$ and $5 \notin S$). Assign affine values on the simplex basis $q_0, \dots, q_4$: if $5 \notin S$, set $L(q_i) = +4$ for $i \in S$ ($\le 3$ vertices) and $L(q_i) = -7$ for $i \in \{0,\dots,4\}\setminus S$ ($\ge 2$ vertices), so $L(q_5) = \frac{1}{5}\sum_{i=0}^4 L(q_i) \le \frac{12 - 14}{5} = -\frac{2}{5} < 0$; if $5 \in S$ (so $|S| = 2$, say $S = \{i_0, 5\}$), set $L(q_{i_0}) = +9$ and $L(q_j) = -2$ for the four remaining vertices, giving $L(q_5) = \frac{9 - 8}{5} = +\frac{1}{5} > 0$. Thus open halfspaces $\{x \in \R^4 : L(x) > 0\}$ realize all $25$ edges of $\mathcal{E}_{25}$.
+  \item \emph{Universal impossibility on $\Sph^3$ (\texttt{universal\_no\_6pts\_on\_S3\_realizes\_E25F}):} Let $u_0, \dots, u_5 \in \Sph^3$ be any $6$ points on the unit $3$-sphere. Since all $\binom{6}{2} = 15$ pairs belong to $\mathcal{E}_{25}$ (if $u_a = u_b$ for $a \neq b$, choosing $c \notin \{a, b\}$ makes $\{a, c\} \in \mathcal{E}_{25}$ unrealizable because $u_a = u_b$ forces $b$ inside whenever $a$ is inside), any realization of $\mathcal{E}_{25}$ forces $u_0, \dots, u_5$ to be pairwise distinct. By Radon's theorem in $\R^4$, the $6$ points $u_0, \dots, u_5 \in \R^4$ admit a Radon partition $A \sqcup B \subseteq \{0,\dots,5\}$ ($A, B \neq \emptyset$) with $\conv\{u_i : i \in A\} \cap \conv\{u_j : j \in B\} \neq \emptyset$. Because $\Sph^3$ is strictly convex and $u_0, \dots, u_5 \in \Sph^3$ are pairwise distinct, no $u_i$ can lie in the convex hull of $\{u_j : j \neq i\}$ (as $\|u_i\|_2^2 = 1$ whereas any nontrivial convex combination of other unit vectors has norm strictly $< 1$). Hence $|A| \ge 2$ and $|B| \ge 2$. Padding $A \sqcup B$ with any zero-weight indices to $A' \sqcup B' = \{0,\dots,5\}$ keeps $|A'| \ge 2$ and $|B'| \ge 2$, so $\min(|A'|, |B'|) \in \{2, 3\}$. If $\min(|A'|, |B'|) = 2$, the side of size $2$ belongs to $\mathcal{E}_{25}$; if $|A'| = |B'| = 3$, the side missing element $5$ belongs to $\mathcal{E}_{25}$. In either case, some $S^* \in \{A', B'\}$ belongs to $\mathcal{E}_{25}$, yet $\conv\{u_i : i \in S^*\} \cap \conv\{u_j : j \notin S^*\} \neq \emptyset$ makes it impossible for any open halfspace (and hence any open spherical cap on $\Sph^3$) to separate $S^*$ from its complement.
+\end{itemize}
+This completes all four tiers of~\eqref{eq:four-tier-chain}.
+\end{proof}
+
+
+
+\section{Primal and Dual \texorpdfstring{$\varepsilon$}{epsilon}-Nets for Planar \texorpdfstring{$c$}{c}-Fat Axis-Parallel Ellipses}\label{sec:cfat}
+
+In this section we prove Theorem~\ref{thm:cfat-spectrum}: Subsection~\ref{subsec:cfat-weak} establishes the $25 \times 25$ microgrid whole-cell containment lemma and the deterministic four-sample proxy-disk weak-net algorithm; Subsection~\ref{subsec:cfat-strong} proves the conditional strong-net upper bound under proxy-cell local sampling together with unbounded mesh and grid non-vacuity; and Subsection~\ref{subsec:cfat-dual} proves Pach--Tardos Lemma~2.1 and the Base-$32$ moat dual $\varepsilon$-net lower bound.
+
+\subsection{Dyadic Aspect-Ratio Bucketing and Four-Sample Proxy-Disk Weak Nets}\label{subsec:cfat-weak}
+
+An axis-parallel open ellipse $E = E(c_x, c_y, a, b) := \{(x, y) \in \R^2 : \frac{(x-c_x)^2}{a^2} + \frac{(y-c_y)^2}{b^2} < 1\}$ ($a, b > 0$) is \emph{$c$-fat} ($c \ge 1$) if $a \le c b$ and $b \le c a$; when $c = 2$ we call $E$ \emph{$2$-fat}, and write $R(E) := \max(a, b)$ for its maximum semi-axis. Around any reference ellipse or disk $E_s = E(c_{x,s}, c_{y,s}, a_s, b_s)$ with $R_s := R(E_s) > 0$, define the $25 \times 25$ microgrid ($625$ points)
+\[
+  \mathcal{G}_{625}(E_s) \;:=\; \left\{\left(c_{x,s} + \frac{i}{8}R_s,\;\; c_{y,s} + \frac{j}{8}R_s\right) : i, j \in \{-12, -11, \dots, 12\}\right\}.
+\]
+
+\begin{lemma}[Whole-Cell Containment for Intersecting $2$-Fat Open Ellipses]\label{lem:grid625-cell}
+Let $E_s$ be any open axis-parallel ellipse with $R_s := R(E_s)$, and let $E = E(c_x, c_y, a, b)$ be any $2$-fat open ellipse such that $R_s \le 2 R(E)$ and $E_s \cap E \neq \emptyset$. Then there exists a grid center $q = (q_x, q_y) \in \mathcal{G}_{625}(E_s)$ whose closed $\ell_\infty$-cell of half-width $R_s / 16$ lies strictly inside $E$:
+\[
+  \Big\{w = (w_x, w_y) \in \R^2 : |w_x - q_x| \le \frac{R_s}{16},\;\; |w_y - q_y| \le \frac{R_s}{16}\Big\} \;\subset\; E.
+\]
+In particular, $q \in \mathcal{G}_{625}(E_s) \cap E$.
+\end{lemma}
+
+\begin{proof}
+Pick $p = (p_x, p_y) \in E_s \cap E$, and write $u_x := p_x - c_{x,s}$, $u_y := p_y - c_{y,s}$ (so $|u_x|, |u_y| < R_s$) and $\delta_x := c_x - c_{x,s}$, $\delta_y := c_y - c_{y,s}$. Because $E$ is $2$-fat and $R_s \le 2\max(a, b)$, we have $R_s \le 4a$, $R_s \le 4b$, $a^2 \le 4b^2$, and $b^2 \le 4a^2$.
+
+First consider a single coordinate axis with offset $u \in (-R_s, R_s)$ and center shift $\delta \in \R$:
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \emph{Near band ($|\delta| \le \frac{3}{2}R_s$):} Since $\frac{8\delta}{R_s} \in [-12, 12]$, choosing the nearest integer $k \in \{-12, \dots, 12\}$ to $\frac{8\delta}{R_s}$ gives $g := \frac{k}{8}R_s$ with $|g - \delta| \le \frac{1}{16}R_s$. Every $g'$ with $|g' - g| \le \frac{1}{16}R_s$ then satisfies $|g' - \delta| \le \frac{1}{8}R_s$, so $(g' - \delta)^2 \le \frac{1}{64}R_s^2$.
+  \item \emph{Far band ($|\delta| > \frac{3}{2}R_s$):} If $\delta > \frac{3}{2}R_s$, choose $k = +12$ ($g = \frac{3}{2}R_s$). Every $g'$ with $|g' - g| \le \frac{1}{16}R_s$ satisfies $\frac{23}{16}R_s \le g' \le \frac{25}{16}R_s < \delta$, while $u < R_s$ implies $\delta - u > \delta - R_s > (\delta - g') + \frac{7}{16}R_s$. Hence
+  \[
+    (u - \delta)^2 - (g' - \delta)^2
+    \;=\; \big((\delta - u) - (\delta - g')\big)\big((\delta - u) + (\delta - g')\big)
+    \;>\; \left(\frac{7}{16}R_s\right)^2 \;=\; \frac{49}{256}R_s^2.
+  \]
+  Symmetrically, if $\delta < -\frac{3}{2}R_s$, choosing $k = -12$ gives $(u - \delta)^2 - (g' - \delta)^2 > \frac{49}{256}R_s^2$ for all $|g' - g| \le \frac{1}{16}R_s$.
+\end{itemize}
+
+Selecting $k_x, k_y \in \{-12, \dots, 12\}$ by this rule defines $q = (c_{x,s} + \frac{k_x}{8}R_s, c_{y,s} + \frac{k_y}{8}R_s) \in \mathcal{G}_{625}(E_s)$. Let $w \in \R^2$ satisfy $|w_x - q_x| \le R_s/16$ and $|w_y - q_y| \le R_s/16$, and set $g'_x := w_x - c_{x,s}$, $g'_y := w_y - c_{y,s}$. Since $p \in E$, we have $(u_x - \delta_x)^2 b^2 + (u_y - \delta_y)^2 a^2 < a^2 b^2$. Checking the four axis combinations:
+\begin{enumerate}[leftmargin=1.8em,itemsep=1pt]
+  \item \emph{Near--Near:} $(g'_x - \delta_x)^2 b^2 + (g'_y - \delta_y)^2 a^2 \le \frac{R_s^2}{64}(b^2 + a^2) \le \frac{16 a^2 b^2 + 16 b^2 a^2}{64} = \frac{1}{2}a^2 b^2 < a^2 b^2$.
+  \item \emph{Near--Far (say Near $x$, Far $y$):} Using $(g'_x - \delta_x)^2 \le \frac{1}{64}R_s^2$, $(g'_y - \delta_y)^2 < (u_y - \delta_y)^2 - \frac{49}{256}R_s^2$, and $b^2 \le 4a^2$,
+  \begin{align*}
+    (g'_x - \delta_x)^2 b^2 + (g'_y - \delta_y)^2 a^2
+    &\;<\; \frac{R_s^2}{64}(4a^2) + (u_y - \delta_y)^2 a^2 - \frac{49}{256}R_s^2 a^2\\
+    &\;=\; (u_y - \delta_y)^2 a^2 - \frac{33}{256}R_s^2 a^2
+    \;<\; a^2 b^2.
+  \end{align*}
+  \item \emph{Far--Near:} Symmetrical to Near--Far, exchanging $a$ and $b$.
+  \item \emph{Far--Far:} $(g'_x - \delta_x)^2 b^2 + (g'_y - \delta_y)^2 a^2 < (u_x - \delta_x)^2 b^2 + (u_y - \delta_y)^2 a^2 < a^2 b^2$.
+\end{enumerate}
+Dividing by $a^2 b^2 > 0$ yields $w \in E$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cfat-spectrum}(1)]
+Let $M := M(c) = \max(1, \lceil 2\log_2 c\rceil)$, so $c^2 \le 2^M$. Setting $\ell_m := c^{-1} 2^m$ for $m = 0, \dots, M-1$, the $M$ dyadic intervals $[\ell_m, 2\ell_m]$ cover $[1/c, c^{-1} 2^M] \supseteq [1/c, c]$. For each bucket $m \in \{0, \dots, M-1\}$, apply the vertical linear rescaling $T_m(x, y) := (x, \ell_m y)$: every open ellipse $E = E(c_x, c_y, a, b)$ with $\ell_m \le a/b \le 2\ell_m$ maps under $T_m$ to $E' = E(c_x, \ell_m c_y, a, \ell_m b)$, whose semi-axes satisfy $1 \le \frac{a}{\ell_m b} \le 2$, so $E'$ is $2$-fat.
+
+In rescaled bucket $m$, let $P_m := T_m(P)$ ($|P_m| = n$). When $r = 1$, returning $P$ itself gives a net of size $n = \lfloor n/1\rfloor \le 625 M\lfloor n/1\rfloor$; assume henceforth that $r \ge 2$ and the $n$ points of $P$ are pairwise distinct. Form the finite candidate list $\mathcal{C}(P_m)$ of \emph{four-sample bounding-box proxy disks}: for every $4$-tuple $(p_1, p_2, p_3, p_4) \in P_m^4$ with positive coordinate span $h := \max(x_{\max} - x_{\min}, y_{\max} - y_{\min}) > 0$ (where $x_{\min}, x_{\max}, y_{\min}, y_{\max}$ are the extreme coordinates of $\{p_1,\dots,p_4\}$, totaling at most $n^4$ candidates), include the open disk $C = B\big((\bar{x}, \bar{y}),\, h\big)$ centered at $(\bar{x}, \bar{y}) := \big(\frac{x_{\min}+x_{\max}}{2}, \frac{y_{\min}+y_{\max}}{2}\big)$ of radius $R_{\mathrm{proxy}} := h$. Every point $(x, y) \in [x_{\min}, x_{\max}] \times [y_{\min}, y_{\max}]$ satisfies
+\[
+  (x - \bar{x})^2 + (y - \bar{y})^2 \;\le\; \frac{h^2}{4} + \frac{h^2}{4} \;=\; \frac{h^2}{2} \;<\; h^2 \;=\; R_{\mathrm{proxy}}^2,
+\]
+and hence lies strictly inside the open disk $C$. Conversely, whenever $p_1, \dots, p_4$ lie inside a $2$-fat open ellipse $E' = E(c_x, c_y, a', b')$, we have $x_{\max} - x_{\min} < 2a' \le 2R(E')$ and $y_{\max} - y_{\min} < 2b' \le 2R(E')$, so $R_{\mathrm{proxy}} = h < 2 R(E')$.
+
+Now execute the deterministic greedy loop on residual set $S \leftarrow P_m$, net $W_m \leftarrow \emptyset$: in each round, filter $\mathcal{C}(P_m)$ ($\le n^4$ disks) to those open proxy disks $C$ containing at least $r$ points of $S$. If none exists, terminate; otherwise select $C_s$ minimizing $R(C_s)$, add $\mathcal{G}_{625}(C_s)$ ($625$ points) to $W_m$, and update $S \leftarrow S \setminus (S \cap C_s)$. Each round deletes at least $r$ points from $S$, so the loop runs for at most $\lfloor n/r\rfloor$ rounds (plus one final termination scan, totaling at most $(\lfloor n/r\rfloor + 1)n^4$ disk evaluations in bucket $m$), adding at most $625\lfloor n/r\rfloor$ points to $W_m$. For any $2$-fat open ellipse $E'$ with $|E' \cap P_m| \ge r \ge 2$, let $p_{\min,x}, p_{\max,x}, p_{\min,y}, p_{\max,y} \in E' \cap P_m$ attain the extreme coordinates of $E' \cap P_m$ (so $h > 0$). Their proxy disk $C(E') \in \mathcal{C}(P_m)$ contains $E' \cap P_m$ ($\ge r$ points) and satisfies $R(C(E')) < 2 R(E')$. Since $C(E')$ does not survive past termination, at least one point $p \in E' \cap P_m \subseteq C(E')$ is deleted in some first round $t$ by a chosen proxy disk $C_s$. At the start of round $t$, all of $E' \cap P_m \subseteq C(E')$ remained in $S$, so $C(E')$ was an active candidate, implying $R(C_s) \le R(C(E')) < 2 R(E')$. Because $p \in C_s \cap E'$, Lemma~\ref{lem:grid625-cell} guarantees $\mathcal{G}_{625}(C_s) \cap E' \neq \emptyset$. Returning $W := \bigcup_{m=0}^{M-1} T_m^{-1}(W_m)$ yields $|W| \le 625 M(c)\lfloor n/r\rfloor$ within $M(c)(\lfloor n/r\rfloor + 1)n^4$ proxy-disk evaluations.
+\end{proof}
+
+\subsection{Conditional Strong \texorpdfstring{$\varepsilon$}{epsilon}-Nets and Non-Vacuity on Unbounded Meshes}\label{subsec:cfat-strong}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cfat-spectrum}(2)]
+Run the exact same bucketed greedy proxy-disk loop as in the proof of Theorem~\ref{thm:cfat-spectrum}(1), except when a minimum-radius heavy proxy disk $C_s$ of radius $R_s$ is selected in bucket $m$, instead of adding off-sample grid points $\mathcal{G}_{625}(C_s)$, add \emph{sample points} $N_{m,t} \subseteq P_m$ by splitting on $R_s$ against $16\delta_m$:
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Small-disk branch ($R_s < 16\delta_m$):} Add \emph{all} sample points $P_m \cap C_s$ to $N_m$. Because the open disk $C_s$ lies inside $(c_{x,s} - 16\delta_m, c_{x,s} + 16\delta_m) \times (c_{y,s} - 16\delta_m, c_{y,s} + 16\delta_m)$, which is covered by $16 \times 16 = 256$ closed squares of half-width $\delta_m$ centered at $(c_{x,s} - 15\delta_m + 2i\delta_m, c_{y,s} - 15\delta_m + 2j\delta_m)$ ($0 \le i, j < 16$), and each such square contains at most $\kappa$ samples of $P_m$, we add $|P_m \cap C_s| \le 256\kappa \le 625\kappa$ points. Moreover, any heavy $2$-fat ellipse $E'$ first losing a sample $p \in E' \cap P_m$ to $C_s$ immediately has $p \in P_m \cap C_s \subseteq N_m$, so $E'$ is hit.
+  \item \emph{Large-disk branch ($R_s \ge 16\delta_m$):} For each of the $625$ grid centers $q \in \mathcal{G}_{625}(C_s)$, if its closed cell $Q_q := \{w : |w_x - q_x| \le R_s/16,\, |w_y - q_y| \le R_s/16\}$ contains at least one sample point of $P_m$, pick one such sample point $z_q \in P_m \cap Q_q$ and add it to $N_m$ (adding at most $625 \le 625\kappa$ points, since $\kappa \ge 1$ on any nonempty sample set). For any heavy $2$-fat ellipse $E'$ first losing a sample $p \in E' \cap P_m$ to $C_s$, all of $E' \cap P_m$ remained in $S$ at the start of this round, so its extreme-sample proxy disk $C(E')$ was active, giving $R_s \le R(C(E'))$, which means the $\ell_\infty$-diameter (sample span) of $E' \cap P_m$ is at least $R_s$. By the proxy-cell local sampling hypothesis, some cell $Q_q$ ($q \in \mathcal{G}_{625}(C_s)$) is nonempty in $P_m$ and satisfies $Q_q \cap \mathrm{bbox}(P_m) \subseteq E'$. Since every sample $z_q \in P_m \cap Q_q$ lies in $\mathrm{bbox}(P_m)$, our chosen sample point $z_q$ lies in $Q_q \cap \mathrm{bbox}(P_m) \subseteq E'$, piercing $E'$.
+\end{enumerate}
+Across $\le \lfloor n/r\rfloor$ rounds and $M(c)$ buckets, pulling back $T_m^{-1}(N_m) \subseteq P$ gives a strong $\varepsilon$-net of size $\le 625\kappa M(c)\lfloor n/r\rfloor \le 625\kappa M(c)/\varepsilon$.
+
+Finally, we verify non-vacuity on both infinite families (\texttt{LocalSampling.lean}):
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+  \item \emph{Horizontal integer mesh $P_{\mathrm{hor}}(n) = \{(0, 0), (1, 0), \dots, (n-1, 0)\}$ ($\delta_m = 1, \kappa = 3$, all $1 \le r \le n$ and all vertical rescalings $T_m(x,y) = (x, \ell_m y)$):} Since $y = 0$ is invariant under vertical rescaling, $T_m(P_{\mathrm{hor}}(n)) = P_{\mathrm{hor}}(n)$ and $\mathrm{bbox}(P_{\mathrm{hor}}(n)) = [0, n-1] \times \{0\}$. Every closed square of half-width $1$ intersects $\Z \times \{0\}$ in an interval of length $2$, containing at most $3$ integers ($\kappa = 3$). For any proxy disk $C$ of radius $R \ge 16$ generated by four points of $P_{\mathrm{hor}}(n)$, its center lies at $(c_{x,s}, 0)$ with span $R$ inside $[0, n-1]$, and any $2$-fat open ellipse $E'$ sharing a point with $C$ of horizontal sample span $\ge R$ intersects $\R \times \{0\}$ in an open interval $I_{E'} \supset [x_L, x_R]$ of length $\ge R \ge 16$. Along $y = 0$ ($k_y = 0$), the $1$D Near/Far dichotomy of Lemma~\ref{lem:grid625-cell} produces a cell $[q_x - R/16, q_x + R/16] \times [-R/16, R/16]$ whose intersection with $[0, n-1] \times \{0\}$ is a closed subinterval of $[0, n-1]$ of length $\ge R/8 \ge 2$ (hence containing at least two integers of $\{0,\dots,n-1\}$) lying entirely inside $E'$.
+  \item \emph{Unscaled square grid:} Write $P=\{0,\ldots,L\}^2$, $\delta=1$ and $\kappa=9$. A closed square of half-width one contains at most nine grid points. If a heavy ellipse misses at most one point, every grid point with $1\le x\le L-1$ belongs to it: otherwise its two horizontal neighbors belong to the ellipse and the segment between them contains the missing point. Convexity then puts $[1,L-1]^2$ inside the ellipse whenever $L\ge2$.
+
+  Consider a large proxy disk of radius $R\ge16$ and a heavy ellipse sharing a sample $p$ with that disk and having sample span at least $R$. Then $R\le L$. In each coordinate clamp $p$ to $[1+R/8,L-1-R/8]$. The result is within $R/4$ of $p$ and hence within $5R/4$ of the disk center in each coordinate. Rounding to the nearest microgrid center moves each coordinate by at most $R/16$. Its closed cell of half-width $R/16$ therefore lies in $[1,L-1]^2$. It contains a grid point because $R/16\ge1$. For $L<16$ the large-disk condition cannot arise. At $L=64$, $r=4224$, a heavy candidate exists and every heavy candidate has radius at least $16$ (\texttt{squareMesh\_large\_proxy\_round}). This verifies the sampling hypothesis on the unscaled grid. The direct strong-net specialization in \texttt{squareMesh\_disk\_strong\_net} takes $c=1$.
+\end{itemize}
+\end{proof}
+
+\subsection{End-to-End Dual Lower Bound via Base-\texorpdfstring{$32$}{32} Multiscale Moats}\label{subsec:cfat-dual}
+
+We use the following finite version of the Pach--Tardos pruning argument~\cite[Lemma~2.1]{PT13}. Its strict cardinality hypothesis is the one formalized in \texttt{pach\_tardos\_lemma\_2\_1}.
+
+\begin{lemma}[Four-letter rectangle tree]\label{lem:pt-2-1}
+Let $[4]=\{0,1,2,3\}$ and $d=m+1$ for $m\ge0$. Index the nodes by $(k,s)\in\{0,\ldots,d\}\times[4]^m$. Write $u_{k,s}$ for the length-$k$ prefix of the word $s0$, and $v_{k,s}$ for the length-$(d-k)$ prefix of $\mathrm{rev}(s)0$, where the last digit in each word is an appended zero. A node covers $(w_x,w_y)\in[4]^d\times[4]^d$ if $w_x,w_y$ extend $u_{k,s},v_{k,s}$, respectively. Write $H(w_x,w_y)$ for the set of all covering nodes. For any integer $r\ge1$ and set of nodes $I$,
+\[
+     3(r-1)4^m<2|I|
+     \quad\Longrightarrow\quad
+     \exists\, w_x,w_y:\quad |H(w_x,w_y)|\ge r,\qquad H(w_x,w_y)\subseteq I .
+\]
+\end{lemma}
+
+\begin{proof}
+In each internal sibling group containing exactly three members of $I$, remove one of the three. The remaining set $I'$ satisfies $|I'|\ge 2|I|/3$ and has no group with exactly one missing letter. To see the counting step, start a word of $m$ letters at each seed $z\in[4]^m$. At an internal level $k=1,\ldots,m$, hold the coordinates other than $k-1$ fixed. Permute the four possible letters in coordinate $k-1$, fixing the letters belonging to $I'$ in this group and deranging the missing letters. There are either zero or at least two missing letters, so this is possible. Each update is bijective on words.
+
+For the horizontal leaf use the coordinate values immediately after their updates, in increasing order. For the vertical leaf use the values immediately before their updates, in reverse order. Append a zero to the vertical leaf if the starting node at level $0$ belongs to $I'$, and a one otherwise. Apply the same rule to the horizontal leaf using the final node at level $d$. At an internal level the two tested prefixes agree on their shared letter exactly when that letter was fixed. Hence the leaf pair is covered only by nodes of $I'$. At each level every surviving node occurs for some seed, since the successive updates are bijections. Summing the numbers of covering nodes over the $4^m$ seeds gives at least $|I'|>(r-1)4^m$. Some leaf pair therefore has at least $r$ covering nodes.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cfat-spectrum}(3)]
+Define the $4$-letter Base-$32$ digit map $\phi_{32} : \{0, 1, 2, 3\} \to \R$ by $\phi_{32}(a) := 6a + 2 \in \{2, 8, 14, 20\}$, and map any word $u = (u_0, \dots, u_{L-1}) \in \{0,1,2,3\}^L$ to
+\[
+  \mathrm{pt}_{32}(u) \;:=\; \sum_{j=0}^{L-1} \frac{\phi_{32}(u_j)}{32^{j+1}} \;\in\; \left[0,\; \frac{20}{31}\right] \;\subset\; [0, 1).
+\]
+This encoding satisfies two exact metric separation properties (\texttt{DualEllipses.lean}):
+\begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
+  \item \emph{Prefix proximity vs.\ mismatch moat:} If $w \in [4]^{m+1}$ extends $u \in [4]^k$ ($0 \le k \le m+1$), then $|\mathrm{pt}_{32}(w) - \mathrm{pt}_{32}(u)| \le \frac{20}{31}\cdot 32^{-k}$; if $w$ does not extend $u$ (differing first at index $j < k$), then $|\phi_{32}(w_j) - \phi_{32}(u_j)| \ge 6$ while the remaining tail differs by at most $\frac{20}{31} < 1$, giving $|\mathrm{pt}_{32}(w) - \mathrm{pt}_{32}(u)| \ge \frac{5}{32^{j+1}} \ge 5 \cdot 32^{-k}$.
+  \item \emph{Translated $c$-fat open ellipse realization:} For integer $m \ge 0$ ($d = m + 1$) and horizontal translate $t \in \{0, \dots, B-1\}$, map each node $(k, s) \in \{0, \dots, m+1\} \times [4]^m$ to the open axis-parallel ellipse
+  \[
+    E_{m,t}(k, s) \;:=\; E\!\Big(10t + \mathrm{pt}_{32}(u_{k,s}),\;\; \mathrm{pt}_{32}(v_{k,s}),\;\; 32^{-k},\;\; 32^{-(m+1-k)}\Big),
+  \]
+  and map each leaf pair $(w_x, w_y) \in [4]^{m+1} \times [4]^{m+1}$ to $q_{m,t}(w_x, w_y) := (10t + \mathrm{pt}_{32}(w_x),\, \mathrm{pt}_{32}(w_y))$. Every $E_{m,t}(k, s)$ has aspect ratio $32^{|m + 1 - 2k|} \le 32^{m+1}$, so $E_{m,t}(k, s) \in \mathcal{E}_{[1/c, c]}$ whenever $32^{m+1} \le c$. Translates at spacing $10$ are pairwise disjoint, all $(m+2)4^m B$ ellipses are pairwise distinct (\texttt{shiftedNodeEllipse\_injective}), and $q_{m,t}(w_x, w_y) \in E_{m,t'}(k, s)$ holds if and only if $t = t'$, $w_x$ extends $u_{k,s}$, and $w_y$ extends $v_{k,s}$ (since $\big(\frac{20}{31}\big)^2 + \big(\frac{20}{31}\big)^2 = \frac{800}{961} < 1$, whereas any prefix mismatch contributes at least $5^2 = 25 > 1$).
+\end{enumerate}
+
+For $X\ge2$, the integer $B=\lceil X\rceil-1$ satisfies $X/2\le B<X$. We use this choice so that the witnesses are heavy even under the strict threshold.
+
+If $1\le c<32$, take $B$ disjoint open unit disks with $X=1/\varepsilon$. Each center is covered once and $1>\varepsilon B$, so all $B$ disks are needed. This gives $\varepsilon|N|\ge1/2\ge(1+\ln c)/72$.
+
+Suppose $c\ge32$. Since $\varepsilon\le1/32$, there is a largest $m\ge0$ with
+\[
+     32^{m+1}\le c,\qquad 16^{m+1}\le 1/(2\varepsilon).
+\]
+Put $S_0=(m+2)4^m$ and $r=\lfloor(m+2)/3\rfloor+1$. Then $3(r-1)\le m+2$ and $r\ge(m+2)/3$. Also $S_0\le16^{m+1}\le1/(2\varepsilon)$, so $X=r/(\varepsilon S_0)\ge2$. Take $B=\lceil X\rceil-1$ disjoint translates of the $S_0$ ellipses of depth $m+1$. They have aspect ratio at most $c$, and a witness covered by $r$ ellipses in one copy is strictly heavy since $\varepsilon B S_0<r$.
+
+If a net selects fewer than $S_0/2$ ellipses in one copy, the complementary node set $I$ satisfies $2|I|>S_0\ge3(r-1)4^m$. Lemma~\ref{lem:pt-2-1} gives a strictly heavy witness missed by the net, since ellipses in other copies cannot cover it. Thus every net selects at least $S_0/2$ per copy. In particular,
+\[
+  \varepsilon |N|\ge \varepsilon B S_0/2\ge r/4\ge(m+2)/12 .
+\]
+By maximality, either $c<32^{m+2}$ or $1/(2\varepsilon)<16^{m+2}$. In the first case $1+\ln c\le6(m+2)$, and in the second $\ln(1/\varepsilon)\le6(m+2)$. This gives the stated $1/72$ bound for both threshold conventions.
+\end{proof}
+
+\section{Open Problems}\label{sec:open}
+
+We highlight three concrete open problems exposed by our results:
+
+\begin{openproblem}[Closing the Primal Strong $\varepsilon$-Net Gap for $\mathcal{B}_3$ and $\mathcal{E}_{\mathrm{axis}}$]\label{op:main-gap}
+Theorem~\ref{thm:main-liminf}(1) and Haussler--Welzl~\cite{HW87} bracket the worst-case primal strong $\varepsilon$-net size for both bounded open balls in $\R^3$ and planar axis-parallel open ellipses between
+\[
+  (1 - o(1))\,\frac{1}{\varepsilon}\ln\ln\frac{1}{\varepsilon} \;\le\; F_{\mathcal{E}_{\mathrm{axis}}}(\varepsilon) \;\le\; F_{\mathcal{B}_3}(\varepsilon) \;\le\; (4 + o(1))\,\frac{1}{\varepsilon}\ln\frac{1}{\varepsilon}.
+\]
+Can one attain the lower bound $\Omega(\varepsilon^{-1}\log(1/\varepsilon))$ for $F_{\mathcal{B}_3}$ asked for in~\cite[Open Problem~5]{MV17}? On the upper-bound side, can one prove $o(\varepsilon^{-1}\log(1/\varepsilon))$, or even match the double-logarithmic rate for planar rectangles? A sharp testbed on the combinatorial side is the $5$-layer, $135$-vertex Pach--Tardos $3$-uniform hypergraph $R(3, 4, 3)$ ($621$ hyperedges): direct computer verification shows that for \emph{every} subset of at most $6$ vertices of $R(3, 4, 3)$, the induced trace of all $621$ hyperedges \emph{is} realizable by bounded open balls in $\R^3$, so no $\le 6$-point Radon obstruction rules out global $3$D-ball realization of deeper derangement trees. Conversely, on the upper-bound side, deciding whether $F_{\mathcal{E}_{\mathrm{axis}}}(\varepsilon) = o(\varepsilon^{-1}\log(1/\varepsilon))$ isolates the two-dimensional shared-axis core of the problem.
+\end{openproblem}
+
+\begin{openproblem}[Unconditional Strong $\varepsilon$-Nets for $c$-Fat Axis-Parallel Ellipses]\label{op:cfat-strong}
+Theorem~\ref{thm:cfat-spectrum} constructs $O((1+\log c)/\varepsilon)$-size \emph{weak} $\varepsilon$-nets for $\mathcal{E}_{[1/c, c]}$ on arbitrary planar point sets, and $O(\kappa(1+\log c)/\varepsilon)$-size \emph{strong} $\varepsilon$-nets under the proxy-cell local sampling condition. Can one construct unconditional strong $\varepsilon$-nets of size $O((1+\log c)/\varepsilon)$ for $\mathcal{E}_{[1/c, c]}$ on \emph{every} finite planar point set $P \subset \R^2$ (for instance, by combining dyadic aspect-ratio bucketing with shallow cuttings or local geometric dominance on $2$-fat ellipses)?
+\end{openproblem}
+
+\begin{openproblem}[The Critical $3$-Point Ball Threshold $r = 3$ and $H_9 \in \{5, 6\}$]\label{op:r3-threshold}
+Theorem~\ref{thm:grail-and-sep} shows that open $3$D balls strictly exceed $2/\varepsilon$ already at $r = 4$ ($\tau\varepsilon = 40/19 > 2$ on $N = 19$ points), whereas at $r = 2$ one always has $\tau\varepsilon \le 2 - 2/N < 2$. At the critical threshold $r = 3$ ($\varepsilon = 3/N$), Theorem~\ref{thm:grail-and-sep}(2) proves $(H_6, H_7, H_8) = (3, 4, 5)$ and $5 \le H_9 \le 6$, while larger integer constructions achieve $\tau = 20$ at $N = 31$ ($\tau\varepsilon = 60/31 \approx 1.9355 < 2$). Does every finite point set $P \subset \R^3$ of size $N \ge 3$ satisfy $\tau_{\mathcal{B}_3}(P, 3/N) \le \lfloor 2N/3\rfloor$ (equivalently, does every $N$-point set contain a subset of size $\lceil N/3\rceil$ free of $\ge 3$-point open balls), and is $H_9 = 5$ or $H_9 = 6$?
+\end{openproblem}
+
+\appendix
+
+\section{Lean~4 Formalization Correspondence and Explicit \texorpdfstring{$\Z^3$}{Z3} Witnesses}\label{app:lean}
+
+\subsection{Complete \texorpdfstring{$43$}{43}-Theorem Axiom-Audited Formalization Map}\label{app:lean-map}
+
+Table~\ref{tab:lean-map} lists all $43$ exported Lean~4 (\texttt{v4.36.0}) theorems audited by the Layer~1 check file \texttt{lean/\allowbreak checks/\allowbreak Certificates.lean} ($15$ theorems in \texttt{EpsNets3D}) and the Layer~2 check file \texttt{lean/\allowbreak analysis/\allowbreak checks/\allowbreak Axioms.lean} ($28$ theorems in \texttt{EpsNetsAnalysis}). Running \texttt{./check.ps1} builds both layers, runs the full-intersection regression tests, and verifies that every listed declaration depends solely on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.14}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}ll>{\raggedright\arraybackslash}p{7.2cm}@{}}
+\toprule
+\textbf{Paper Result} & \textbf{Lean~4 Module} & \textbf{Audited Declaration(s) (\texttt{\#print axioms})} \\
+\midrule
+Thm.~\ref{thm:main-liminf}(1) ($\liminf \ge 1$, $\ge \varepsilon|P|$) & \texttt{EpsNetsAnalysis.lean} & \texttt{manuscript\_theorem\_32\_2b}, \texttt{real\_standard\_threshold\_liminf} \\
+Thm.~\ref{thm:main-liminf}(1) ($> \varepsilon|P|$ \& all small $\varepsilon$) & \texttt{EpsNetsAnalysis.lean} & \texttt{all\_small\_epsilon\_finsets}, \texttt{real\_balls\_and\_ellipses\_liminf}, \texttt{real\_rectangles\_liminf} \\
+Prop.~\ref{prop:discrete-schedule} ($q$-ary multiples) & \texttt{ProbabilisticLimInf.lean} & \texttt{double\_log\_with\_multiplesF} \\
+\midrule
+Thm.~\ref{thm:empty-and-4d}(1) ($K_{3,3}$-free \& empty nets) & \texttt{Incidence.lean}, \texttt{EmptyBalls.lean} & \texttt{k33\_finite\_ranges}, \texttt{maximal\_empty\_traces\_k33}, \texttt{all\_empty\_ball\_boundaries\_strong\_net} \\
+Thm.~\ref{thm:empty-and-4d}(2) ($4$D rich-facet bound) & \texttt{FacetCounts.lean}, \texttt{ExposedFaces.lean} & \texttt{rich\_facets\_of\_face\_data}, \texttt{rich\_facets\_of\_affine\_supports} {\scriptsize (Euler/ridge as explicit premises)} \\
+Prop.~\ref{prop:moment4-sharp} (Sharp constant $8$) & \texttt{FacetCounts.lean}, \texttt{ExposedFaces.lean} & \texttt{consecutive\_pairs\_support}, \texttt{moment4Curve\_exposedPairs}, \texttt{moment4\_unconditional\_exposed\_facets}, \texttt{sharp\_constant\_eight\_unconditional} \\
+\midrule
+Thm.~\ref{thm:grail-and-sep}(1) ($r=4,5,6$ $\Z^3$ ladder) & \texttt{MainTheorems.lean} & \texttt{holy\_grail\_continuous\_3d\_balls\_ladderF} \\
+Thm.~\ref{thm:grail-and-sep}(2) ($(H_6,H_7,H_8)=(3,4,5)$) & \texttt{MainTheorems.lean} & \texttt{exact\_continuous\_H6\_H7\_H8\_theoremF} \\
+Thm.~\ref{thm:grail-and-sep}(3) Tier~1 ($n^*=4$, $\mathcal{B}_2 \subsetneq \mathcal{E}_{6/5}$) & \texttt{GaussianAndSeparations.lean} & \texttt{universal\_no\_4pts\_shattered\_by\_disksF}, \texttt{exists\_4pts\_shattered\_by\_6\_5\_fat\_ellipsesF}, \texttt{universal\_3pts\_disk\_eq\_axis\_ellipseF} \\
+Thm.~\ref{thm:grail-and-sep}(3) Tier~2 ($n^*=5$, $\mathcal{E}_{\mathrm{axis}} \subsetneq \mathcal{B}_3$) & \texttt{GaussianAndSeparations.lean} & \texttt{universal\_no\_5pts\_shattered\_by\_axis\_ellipsesF}, \texttt{universal\_no\_5pts\_realizes\_H5\_le3\_by\_axis\_ellipsesF}, \texttt{exists\_5pts\_in\_F3\_realizing\_H5\_le3\_by\_3d\_ballsF} \\
+Thm.~\ref{thm:grail-and-sep}(3) Tier~3 ($n^*=5$, $\mathcal{B}_3 \subsetneq \mathcal{C}(\Sph^3)$) & \texttt{GaussianAndSeparations.lean} & \texttt{universal\_no\_5pts\_shattered\_by\_3d\_ballsF}, \texttt{exists\_5pts\_on\_unit\_S3\_shattered\_by\_capsF}, \texttt{exists\_4pts\_in\_F3\_shattered\_by\_3d\_ballsF} \\
+Thm.~\ref{thm:grail-and-sep}(3) Tier~4 ($n^*=6$, $\mathcal{C}(\Sph^3) \subsetneq \mathcal{H}_4$) & \texttt{GaussianAndSeparations.lean} & \texttt{edge25\_card\_exact\_25}, \texttt{universal\_no\_6pts\_on\_S3\_realizes\_E25F}, \texttt{exists\_6pts\_in\_F4\_realizing\_E25\_by\_halfspacesF} \\
+\midrule
+Thm.~\ref{thm:cfat-spectrum}(1) ($c$-fat weak $\varepsilon$-net) & \texttt{Ellipses.lean} & \texttt{all\_cfat\_real\_weak\_net}, \texttt{direct\_cfat\_weak\_net\_poly\_candidates} \\
+Lem.~\ref{lem:grid625-cell} \& Thm.~\ref{thm:cfat-spectrum}(2) (Strong net) & \texttt{Ellipses.lean} & \texttt{two\_fat\_grid625\_cell\_contained}, \texttt{quasi\_uniform\_cfat\_strong\_net} \\
+Thm.~\ref{thm:cfat-spectrum}(2) (Mesh \& grid non-vacuity) & \texttt{LocalSampling.lean} & \texttt{horizontalMesh\_card}, \texttt{horizontalMesh\_quasi\_uniform}, \texttt{horizontalMesh\_strong\_net}, \texttt{squareMesh\_card}, \texttt{squareMesh\_quasi\_uniform}, \texttt{squareMesh\_disk\_strong\_net}, \texttt{squareMesh\_large\_proxy\_round} \\
+Lem.~\ref{lem:pt-2-1} \& Thm.~\ref{thm:cfat-spectrum}(3) (Dual $c$-fat) & \texttt{DualEllipses.lean} & \texttt{pach\_tardos\_lemma\_2\_1}, \texttt{cfat\_dual\_net\_lower\_bound\_strict}, \texttt{cfat\_dual\_net\_lower\_bound} \\
+\bottomrule
+\end{tabular}%
+}
+\caption{Complete mapping between the theorems of this paper and the $43$ axiom-audited theorems in the two-layer Lean~4 (\texttt{v4.36.0}) verification artifact ($15$ in \texttt{EpsNets3D} + $28$ in \texttt{EpsNetsAnalysis}).}
+\label{tab:lean-map}
+\end{table}
+
+\subsection{Explicit Integer Coordinates and Dual Matching Certificate}\label{app:coords}
+
+All six certified integer point sets in $\Z^3$ (indexed $0, \dots, N-1$) are given explicitly below:
+\begin{itemize}[leftmargin=1.6em,itemsep=3pt]
+  \item \textbf{$P_{6,3}$ ($N = 6, r = 3, \tau = 3$):}
+  \[
+    \big\{(0,3,6),\;(-12,10,-7),\;(12,1,11),\;(-7,11,7),\;(-3,5,2),\;(-4,-4,0)\big\}.
+  \]
+  \item \textbf{$P_{7,3}$ ($N = 7, r = 3, \tau = 4$) and $P_{8,3}$ ($N = 8, r = 3, \tau = 5$):}
+  \[
+    P_{7,3} = \big\{(6,1,2),\;(-5,7,-1),\;(-4,-6,3),\;(2,-3,-7),\;(1,4,8),\;(-7,2,-5),\;(5,-5,4)\big\},
+  \]
+  and $P_{8,3} = P_{7,3} \cup \{(38, 20, 22)\}$ (appending $(1000, 1501, 2309)$ yields the $9$-point witness with $48$ realized $3$-ball traces and $\tau = 5$).
+  \item \textbf{$P_{19,4}$ ($N = 19, r = 4, \tau = 10, \tau_{\LP} = 19/4, \tau\varepsilon = 40/19$):}
+  \begin{align*}
+    \big\{&(5,5,4),\;(18,-14,-18),\;(-5,12,4),\;(9,-5,8),\;(-13,-12,1),\;(29,-16,3),\\
+    &(10,15,15),\;(-80,-51,-49),\;(-5,17,57),\;(3,3,-18),\;(3,-4,-8),\;(32,21,18),\\
+    &(-38,34,-27),\;(-3,-21,-7),\;(-15,-46,9),\;(23,43,-9),\;(1,2,17),\;(13,12,2),\;(14,3,1)\big\}.
+  \end{align*}
+  Table~\ref{tab:p19-dual} gives the explicit $10$-ball regular fractional matching certifying $\tau_{\LP}(P_{19,4}, 4/19) = 19/4$: every index $i \in \{0, \dots, 18\}$ has $4\times\text{load}$ equal to $4$ (so exact load $1$), and the total weight is $19/4$.
+\begin{table}[H]
+\centering
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lc@{\hspace{2.5em}}lc@{}}
+\toprule
+\textbf{Trace on $P_{19,4}$} & \textbf{Weight $4 y_e$} & \textbf{Trace on $P_{19,4}$} & \textbf{Weight $4 y_e$} \\
+\midrule
+$\{0,\, 2,\, 3,\, 4\}$ & $1$ & $\{2,\, 4,\, 6,\, 16\}$ & $1$ \\
+$\{0,\, 2,\, 6,\, 12\}$ & $2$ & $\{3,\, 13,\, 16,\, 18\}$ & $2$ \\
+$\{0,\, 3,\, 6,\, 16\}$ & $1$ & $\{4,\, 7,\, 13,\, 14\}$ & $2$ \\
+$\{1,\, 9,\, 10,\, 17\}$ & $2$ & $\{5,\, 8,\, 11,\, 15\}$ & $4$ \\
+$\{1,\, 10,\, 17,\, 18\}$ & $2$ & $\{7,\, 9,\, 12,\, 14\}$ & $2$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact dual fractional matching on $P_{19,4}$ ($0$-indexed). Each of the $10$ hyperedges is a verified full-intersection $4$-point open ball trace; every vertex $i \in \{0, \dots, 18\}$ has $\sum_{e \ni i} 4y_e = 4$ (unit load $1$), giving $\tau_{\LP} = \sum_e y_e = 19/4$.}
+\label{tab:p19-dual}
+\end{table}
+
+  \item \textbf{$P_{28,5}$ ($N = 28, r = 5, \tau = 12, \tau_{\LP} = 28/5, \tau\varepsilon = 15/7$):}
+  \begin{align*}
+    \big\{&(-27,9,-9),\;(60,13,-174),\;(21,49,7),\;(21,-9,4),\;(-25,-46,-9),\;(33,-28,-13),\\
+    &(2,43,41),\;(-4,-69,55),\;(2,12,54),\;(-22,12,-5),\;(26,-9,0),\;(9,34,60),\\
+    &(17,-37,-200),\;(-26,-51,-8),\;(-15,-64,38),\;(27,43,4),\;(5,20,48),\;(10,40,-5),\\
+    &(-3,1,0),\;(44,14,93),\;(-163,53,-115),\;(8,-45,-5),\;(-64,-17,-15),\;(50,14,-19),\\
+    &(6,-43,26),\;(0,22,155),\;(12,27,-6),\;(-3,9,-2)\big\}.
+  \end{align*}
+  \item \textbf{$P_{25,6}$ ($N = 25, r = 6, \tau = 9, \tau_{\LP} = 25/6, \tau\varepsilon = 54/25 = 2.16$):}
+  \begin{align*}
+    \big\{&(-52,6,-17),\;(42,80,-18),\;(23,20,7),\;(3,8,-5),\;(-24,-29,-36),\;(25,-31,11),\\
+    &(9,47,-38),\;(64,-64,-16),\;(-10,-12,21),\;(-24,0,-3),\;(44,3,-11),\;(1,67,40),\\
+    &(17,-35,-52),\;(-66,-1,44),\;(8,-29,41),\;(-3,23,-12),\;(-13,32,37),\;(16,12,11),\\
+    &(-15,-11,-32),\;(18,18,50),\;(-62,8,-22),\;(6,-23,-16),\;(-25,-34,-4),\\
+    &(16,-24,0),\;(2,-31,21)\big\}.
+  \end{align*}
+\end{itemize}
+
+\clearpage
+\begin{thebibliography}{99}
+
+\bibitem{AP20}
+P.~K. Agarwal and J.~Pan.
+Near-linear algorithms for geometric hitting sets and set covers.
+\emph{Discrete Comput.\ Geom.} \textbf{63} (2020), 460--482, \url{https://doi.org/10.1007/s00454-019-00099-6}.
+
+\bibitem{AGGR26}
+D.~Ajwani, R.~Gajjala, R.~Raman, and S.~Ray.
+Counterexamples to Wegner's conjecture for rectangles.
+Preprint (2026), \url{https://arxiv.org/abs/2606.17854}.
+
+\bibitem{Alo12}
+N.~Alon.
+A non-linear lower bound for planar epsilon-nets.
+\emph{Discrete Comput.\ Geom.} \textbf{47}(2) (2012), 235--244.
+
+\bibitem{ABFK92}
+N.~Alon, I.~B\'ar\'any, Z.~F\"uredi, and D.~J. Kleitman.
+Point selections and weak $\varepsilon$-nets for convex hulls.
+\emph{Combin.\ Probab.\ Comput.} \textbf{1} (1992), 189--200, \url{https://doi.org/10.1017/S0963548300000225}.
+
+\bibitem{ABES14}
+B.~Aronov, M.~de Berg, E.~Ezra, and M.~Sharir.
+Improved bounds for the union of locally fat objects in the plane.
+\emph{SIAM J.\ Comput.} \textbf{43} (2014), 543--572, \url{https://doi.org/10.1137/120891241}.
+
+\bibitem{AES10}
+B.~Aronov, E.~Ezra, and M.~Sharir.
+Small-size $\varepsilon$-nets for axis-parallel rectangles and boxes.
+\emph{SIAM J.\ Comput.} \textbf{39}(7) (2010), 3248--3282.
+
+\bibitem{AAG14}
+P.~Ashok, U.~Azmi, and S.~Govindarajan.
+Small strong epsilon nets.
+\emph{Comput.\ Geom.} \textbf{47}(9) (2014), 899--909, \url{https://arxiv.org/abs/1208.2785}.
+
+\bibitem{Bal26}
+A.~K. Bal.
+A $64$-rectangle counterexample to Wegner's conjecture and LP gaps up to $5/2$.
+Preprint (2026), \url{https://arxiv.org/abs/2607.11318}.
+
+\bibitem{BS18}
+J.~Balogh and J.~Solymosi.
+On the number of points in general position in the plane.
+\emph{Discrete Anal.} (2018), Paper No.~16, \url{https://doi.org/10.19086/da.4438}.
+
+\bibitem{BEMS25}
+D.~Bertschinger, N.~El~Maalouly, L.~Kleist, T.~Miltzow, and S.~Weber.
+The complexity of recognizing geometric hypergraphs.
+\emph{Innovations in Graph Theory} \textbf{2} (2025), 157--190, \url{https://doi.org/10.5802/igt.9}.
+
+\bibitem{BBZ26}
+S.~Bhore, R.~Browne, and D.~W. Zheng.
+Strong lower bounds for weak epsilon-nets.
+Preprint (2026), \url{https://arxiv.org/abs/2610.40982}.
+
+\bibitem{BG95}
+H.~Br\"onnimann and M.~T. Goodrich.
+Almost optimal set covers in finite VC-dimension.
+\emph{Discrete Comput.\ Geom.} \textbf{14} (1995), 463--479, \url{https://doi.org/10.1007/BF02570718}.
+
+\bibitem{BMN11}
+B.~Bukh, J.~Matou\v{s}ek, and G.~Nivasch.
+Lower bounds for weak epsilon-nets and stair-convexity.
+\emph{Israel J.\ Math.} \textbf{182} (2011), 199--228, \url{https://doi.org/10.1007/s11856-011-0029-1}.
+
+\bibitem{BGMR16}
+N.~Bus, S.~Garg, N.~H. Mustafa, and S.~Ray.
+Tighter estimates for $\varepsilon$-nets for disks.
+\emph{Comput.\ Geom.} \textbf{53} (2016), 27--35, \url{https://doi.org/10.1016/j.comgeo.2015.12.002}.
+
+\bibitem{CG14}
+T.~M. Chan and E.~Grant.
+Exact algorithms and APX-hardness results for geometric packing and covering problems.
+\emph{Comput.\ Geom.} \textbf{47}(2) (2014), 112--124.
+
+\bibitem{CGKS12}
+T.~M. Chan, E.~Grant, J.~K\"onemann, and M.~Sharpe.
+Weighted capacitated, priority, and geometric set cover via improved quasi-uniform sampling.
+In \emph{Proc.\ 23rd Annual ACM-SIAM Symposium on Discrete Algorithms (SODA 2012)}, pp.~1576--1585, 2012.
+
+\bibitem{CPST09}
+X.~Chen, J.~Pach, M.~Szegedy, and G.~Tardos.
+Delaunay graphs of point sets in the plane with respect to axis-parallel rectangles.
+\emph{Random Struct.\ Algorithms} \textbf{34}(1) (2009), 11--23.
+
+\bibitem{CV07}
+K.~L. Clarkson and K.~Varadarajan.
+Improved approximation algorithms for geometric set cover.
+\emph{Discrete Comput.\ Geom.} \textbf{37}(1) (2007), 43--58.
+
+\bibitem{MU21}
+L.~de Moura and S.~Ullrich.
+The Lean 4 theorem prover and programming language.
+In \emph{Automated Deduction -- CADE 28}, LNCS vol.~12699, pp.~625--635, 2021, \url{https://doi.org/10.1007/978-3-030-79876-5_37}.
+
+\bibitem{ES86}
+H.~Edelsbrunner and R.~Seidel.
+Voronoi diagrams and arrangements.
+\emph{Discrete Comput.\ Geom.} \textbf{1} (1986), 25--44, \url{https://doi.org/10.1007/BF02187681}.
+
+\bibitem{ERS05}
+G.~Even, D.~Rawitz, and S.~Shahar.
+Hitting sets when the VC-dimension is small.
+\emph{Inform.\ Process.\ Lett.} \textbf{95} (2005), 358--362, \url{https://doi.org/10.1016/j.ipl.2005.03.010}.
+
+\bibitem{Gal63}
+D.~Gale.
+Neighborly and cyclic polytopes.
+In \emph{Convexity}, Proc.\ Sympos.\ Pure Math., vol.~7, Amer.\ Math.\ Soc., pp.~225--232, 1963.
+
+\bibitem{HW87}
+D.~Haussler and E.~Welzl.
+$\varepsilon$-nets and simplex range queries.
+\emph{Discrete Comput.\ Geom.} \textbf{2}(2) (1987), 127--151.
+
+\bibitem{HS26}
+I.~Hoshen and W.~Samotij.
+Optimal lower bounds for $\varepsilon$-nets for lines in the plane.
+Preprint (2026), \url{https://arxiv.org/abs/2608.11457}.
+
+\bibitem{KS25}
+C.~Keller and S.~Smorodinsky.
+New sufficient conditions for linear-sized $\varepsilon$-nets and $(p, 2)$-theorems.
+Preprint (2025), \url{https://arxiv.org/abs/2507.07269}.
+
+\bibitem{KPW92}
+J.~Koml\'os, J.~Pach, and G.~Woeginger.
+Almost tight bounds for $\varepsilon$-nets.
+\emph{Discrete Comput.\ Geom.} \textbf{7}(2) (1992), 163--173.
+
+\bibitem{KMP16}
+A.~Kupavskii, N.~H. Mustafa, and J.~Pach.
+New lower bounds for $\varepsilon$-nets.
+In \emph{Proc.\ 32nd International Symposium on Computational Geometry (SoCG 2016)}, LIPIcs vol.~51, pp.~54:1--54:16, 2016.
+
+\bibitem{Mathlib20}
+The mathlib Community.
+The Lean mathematical library.
+In \emph{Proc.\ 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020)}, pp.~367--381, \url{https://doi.org/10.1145/3372885.3373824}.
+
+\bibitem{MSW90}
+J.~Matou\v{s}ek, R.~Seidel, and E.~Welzl.
+How to net a lot with little: small $\varepsilon$-nets for disks and halfspaces.
+In \emph{Proc.\ 6th Annual Symposium on Computational Geometry (SoCG 1990)}, pp.~16--22, 1990.
+
+\bibitem{McM70}
+P.~McMullen.
+The maximum numbers of faces of a convex polytope.
+\emph{Mathematika} \textbf{17}(2) (1970), 179--184.
+
+\bibitem{MV17}
+N.~H. Mustafa and K.~R. Varadarajan.
+Epsilon-approximations and epsilon-nets.
+In J.~E. Goodman, J.~O'Rourke, and C.~D. T\'oth (eds.), \emph{Handbook of Discrete and Computational Geometry}, 3rd ed., Ch.~47, pp.~1241--1267, CRC Press, 2017, \url{https://arxiv.org/abs/1702.03676}.
+
+\bibitem{PT10}
+J.~Pach and G.~Tardos.
+Coloring axis-parallel rectangles.
+\emph{J.\ Combin.\ Theory Ser.~A} \textbf{117} (2010), 776--782, \url{https://doi.org/10.1016/j.jcta.2009.04.007}.
+
+\bibitem{PT13}
+J.~Pach and G.~Tardos.
+Tight lower bounds for the size of $\varepsilon$-nets.
+\emph{J.\ Amer.\ Math.\ Soc.} \textbf{26}(3) (2013), 645--658, \url{https://arxiv.org/abs/1012.1240}.
+
+\bibitem{PW90}
+J.~Pach and G.~Woeginger.
+Some new bounds for epsilon-nets.
+In \emph{Proc.\ 6th Annual Symposium on Computational Geometry (SoCG 1990)}, pp.~10--15, \url{https://doi.org/10.1145/98524.98529}.
+
+\bibitem{PR08}
+E.~Pyrga and S.~Ray.
+New existence proofs for $\varepsilon$-nets.
+In \emph{Proc.\ 24th Annual Symposium on Computational Geometry (SoCG 2008)}, pp.~199--207, 2008.
+
+\bibitem{Rad21}
+J.~Radon.
+Mengen konvexer K\"orper, die einen gemeinsamen Punkt enthalten.
+\emph{Math.\ Ann.} \textbf{83} (1921), 113--115, \url{https://doi.org/10.1007/BF01464231}.
+
+\bibitem{Rub26}
+N.~Rubin.
+Stronger bounds for weak $\varepsilon$-nets in higher dimensions.
+\emph{Discrete Comput.\ Geom.} (2026), \url{https://doi.org/10.1007/s00454-026-00878-y}.
+
+\bibitem{Sau72}
+N.~Sauer.
+On the density of families of sets.
+\emph{J.\ Combin.\ Theory Ser.~A} \textbf{13} (1972), 145--147, \url{https://doi.org/10.1016/0097-3165(72)90019-2}.
+
+\bibitem{She72}
+S.~Shelah.
+A combinatorial problem; stability and order for models and theories in infinitary languages.
+\emph{Pacific J.\ Math.} \textbf{41} (1972), 247--261, \url{https://doi.org/10.2140/pjm.1972.41.247}.
+
+\bibitem{Zie95}
+G.~M. Ziegler.
+\emph{Lectures on Polytopes}.
+Graduate Texts in Mathematics, vol.~152. Springer, 1995, \url{https://doi.org/10.1007/978-1-4613-8431-1}.
+
+\end{thebibliography}
+
+\end{document}
