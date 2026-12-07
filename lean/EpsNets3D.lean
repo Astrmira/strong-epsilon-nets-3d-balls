@@ -1,5 +1,5 @@
 /-
-  三维球强网的基础库入口。这里导出连续球的六组有限横截数，
+  三维球强网的基础库入口。这里导出连续球的七组有限横截数，
   以及任意六点的排除性质。实数全尺度下界、连续弱网与关联计数见分析层。
 -/
 module
@@ -13,6 +13,8 @@ public import EpsNets3D.RealSpaceAndR3Universal
 public import EpsNets3D.GaussianAndSeparations
 public import EpsNets3D.FatEllipseWeakNet
 public import EpsNets3D.ProbabilisticLimInf
+public import EpsNets3D.ExtraCertSoundness
+public import EpsNets3D.BallInventory
 
 @[expose] public section
 
@@ -55,6 +57,24 @@ theorem exact_continuous_H6_H7_H8_theoremF {F : Type}
    continuous_real_space_exact_tau (F := F) n6r3_pts 3 3 n6r3_traceBST n6r3_bnbTree n6r3_optNet n6r3_radonCores h6_r3_exact_3,
    continuous_real_space_exact_tau (F := F) n7r3_pts 3 4 n7r3_traceBST n7r3_bnbTree n7r3_optNet n7r3_radonCores h7_r3_exact_4,
    continuous_real_space_exact_tau (F := F) n8r3_pts 3 5 n8r3_traceBST n8r3_bnbTree n8r3_optNet n8r3_radonCores h8_r3_exact_5⟩
+
+/-- **9 点三维开球精确夹逼定理（`5 ≤ H_9 ≤ 6`）**：
+    对包含实数域 `ℝ` 在内的任意线性有序域 `F`：
+    1. **下界见证 (`H_9 ≥ 5`)**：显式 9 点整数集 `n9r3_pts` 在全体连续三维开球族 `ContinuousBall3 F` 上的精确最小横截数恰为 `5`；
+    2. **普适上界 (`H_9 ≤ 6`)**：对任意 9 点集 `P : Fin 9 → F³`（允许任意退化），平衡 `3+3` Radon 分割必排除至少一个三元组，从而存在大小 `9 - 3 = 6` 的子集命中全部含 `≥ 3` 点的连续三维开球！ -/
+theorem exact_continuous_H9_boundsF {F : Type}
+    [Lean.Grind.Field F] [LE F] [LT F] [Std.IsLinearOrder F] [Std.LawfulOrderLT F] [Lean.Grind.OrderedRing F] :
+    (n9r3_pts.length = 9 ∧ HasExactContinuousBallTau F n9r3_pts 3 5 n9r3_optNet) ∧
+    (∀ P : Fin 9 → F × F × F,
+      ∃ (w0 w1 w2 : Fin 9),
+        w0 ≠ w1 ∧ w0 ≠ w2 ∧ w1 ≠ w2 ∧
+        ¬ (∃ B : ContinuousBall3 F,
+            B.contains (P w0) ∧ B.contains (P w1) ∧ B.contains (P w2) ∧
+            (∀ j : Fin 9, j ≠ w0 → j ≠ w1 → j ≠ w2 → ¬ B.contains (P j)))) :=
+  ⟨⟨by decide,
+    continuous_real_space_exact_tau (F := F) n9r3_pts 3 5
+      n9r3_traceBST n9r3_bnbTree n9r3_optNet n9r3_radonCores h9_r3_exact_5⟩,
+   fun P => universal_r3_tau_le_N_minus_3 9 (by decide) P⟩
 
 /-- 三组有限点集的连续开球精确横截数为 10、12、9，对应的归一化值严格递增。
     分数匹配的有限证书另见 `MainTheorems`。 -/

@@ -1,10 +1,15 @@
 module
 
+public import EpsNetsAnalysis.UniformSaddle
 public import EpsNetsAnalysis.Scales
 public import EpsNetsAnalysis.LocalSampling
 public import EpsNetsAnalysis.DualEllipses
 public import EpsNetsAnalysis.EmptyBalls
 public import EpsNetsAnalysis.ExposedFaces
+public import EpsNetsAnalysis.Polytope4DEuler
+public import EpsNetsAnalysis.MomentCurveS3
+public import EpsNetsAnalysis.DualBalls
+public import EpsNetsAnalysis.TetrahedralAndTranslates
 public import EpsNetsAnalysis.GeometricNets
 public import Mathlib.Data.EReal.Operations
 public import Mathlib.Order.LiminfLimsup
