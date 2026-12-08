@@ -47,8 +47,9 @@
 \newcommand{\LP}{\mathrm{LP}}
 
 \title{\textbf{Superlinear Strong $\varepsilon$-Nets for Three-Dimensional\\Euclidean Balls and Axis-Parallel Ellipses}}
-
+\newcommand{\witnessauthor}{One of the authors}
 \author{Xu Cao\\{\small Astrmira Tech.}\\{\small\href{mailto:x.cao@astrmira.com}{\nolinkurl{x.cao@astrmira.com}}} \and Wenxuan Xiao\\{\small Astrmira Tech.}\\{\small\href{mailto:w.xiao@astrmira.com}{\nolinkurl{w.xiao@astrmira.com}}} \and Wenrui Zhao\\{\small Shandong University}\\{\small\href{mailto:infinite-vector@outlook.com}{\nolinkurl{infinite-vector@outlook.com}}}}
+\renewcommand{\witnessauthor}{Wenrui Zhao}
 \hypersetup{pdftitle={Superlinear Strong epsilon-Nets for Three-Dimensional Euclidean Balls and Axis-Parallel Ellipses},pdfauthor={Xu Cao, Wenxuan Xiao, Wenrui Zhao}}
 \date{}
 
@@ -67,7 +68,7 @@ This improves the linear lower bound recorded in the \emph{Handbook of Discrete 
 
 The construction uses planar points indexed by digit strings. On this sample, an axis-parallel ellipse can select a prescribed digit prefix and an interval of vertical ranks. A single lift to a saddle surface realizes all these ellipse traces by bounded open balls. A probabilistic choice of digits gives the lower bound, and a choice of sample size extends it to every sufficiently small real $\varepsilon$. The same leading constant holds for planar axis-parallel ellipses and rectangles.
 
-For the dual problem, a separate construction gives a tight $\Theta(\varepsilon^{-1}\log(1/\varepsilon))$ worst-case bound. We also give bounds for heavy boundary traces of empty balls, rich facets of convex $4$-polytopes, and ellipses of bounded aspect ratio, together with exact finite hitting-set examples. Lean~4 proofs accompany the primal and dual lower bounds, the four-dimensional facet bound, and the finite hitting-number certificates.
+For the dual problem, a separate construction gives a tight $\Theta(\varepsilon^{-1}\log(1/\varepsilon))$ worst-case bound. We also give bounds for heavy boundary traces of empty balls, rich facets of convex $4$-polytopes, and ellipses of bounded aspect ratio, together with exact finite hitting numbers. On ten points, seven are sometimes necessary to hit every ball containing at least three points. Lean~4 proofs accompany the primal and dual lower bounds, the four-dimensional facet bound, and the finite hitting-number certificates.
 \end{abstract}
 
 
@@ -134,7 +135,7 @@ Our second theorem gives linear-size nets for heavy empty-ball boundary traces i
 \end{enumerate}
 \end{theorem}
 
-The bound $(2+o(1))/\varepsilon$ for $n\varepsilon^3\to\infty$ in Theorem~\ref{thm:empty-and-4d}(1), together with the classical $2/\varepsilon - 2$ lower bound for planar disks and halfspaces~\cite{PW90,BGMR16}, raises a concrete finite-scale question: \emph{can primal strong $\varepsilon$-nets for bounded open balls in $\R^3$ exceed $2/\varepsilon$ on small integer point sets, before double-logarithmic asymptotics take effect?} (Indeed, $\ln\ln(1/\varepsilon) \le 2$ for all $1/\varepsilon \le e^{e^2} \approx 1618$.) Our third theorem answers this affirmatively at $r = 4, 5, 6$, establishes exact small-$N$ barriers at $r = 2, 3$, and resolves all minimum separating vertex counts across the surrounding hierarchy of geometric hypergraphs.
+The bound $(2+o(1))/\varepsilon$ for $n\varepsilon^3\to\infty$ in Theorem~\ref{thm:empty-and-4d}(1), together with the classical $2/\varepsilon - 2$ lower bound for planar disks and halfspaces~\cite{PW90,BGMR16}, raises a concrete finite-scale question: \emph{can primal strong $\varepsilon$-nets for bounded open balls in $\R^3$ exceed $2/\varepsilon$ on small integer point sets, before double-logarithmic asymptotics take effect?} (Indeed, $\ln\ln(1/\varepsilon) \le 2$ for all $1/\varepsilon \le e^{e^2} \approx 1618$.) Our third theorem answers this affirmatively at $r = 3,4,5,6$, establishes exact small-$N$ barriers at $r = 2, 3$, and resolves all minimum separating vertex counts across the surrounding hierarchy of geometric hypergraphs.
 
 \begin{theorem}[Nonempty-Ball Shattering of $2/\varepsilon$, Small-$N$ Extremals, and Four-Tier Separations]\label{thm:grail-and-sep}
 \leavevmode
@@ -143,11 +144,12 @@ The bound $(2+o(1))/\varepsilon$ for $n\varepsilon^3\to\infty$ in Theorem~\ref{t
   \begin{equation}\label{eq:grail-ladder}
     2 \;<\; \frac{40}{19} \;\approx\; 2.1053 \;<\; \frac{15}{7} \;\approx\; 2.1429 \;<\; \frac{54}{25} \;=\; 2.16.
   \end{equation}
-  Taking $t \ge 1$ sufficiently separated translates of $P_{25,6}$ yields $\varepsilon \cdot \tau_{\mathcal{B}_3}(P, \varepsilon) \ge 54/25$ at arbitrarily small scales $\varepsilon = 6/(25t)$. Restricting the $19$-point witness $P_{19,4}$ to empty circumspheres collapses the normalized hitting number from $40/19$ down to $28/19 \approx 1.4737$.
+  Taking $t \ge 1$ sufficiently separated translates of $P_{25,6}$ yields $\varepsilon \cdot \tau_{\mathcal{B}_3}(P, \varepsilon) \ge 54/25$ at arbitrarily small scales $\varepsilon = 6/(25t)$. Restricting the $19$-point witness $P_{19,4}$ to empty circumspheres collapses the normalized hitting number from $40/19$ to $28/19$, while its fractional optimum remains $19/4$.
   \item \textbf{Exact $3$-point ball hitting numbers and balanced Radon ceiling:} Let $H_N$ denote the maximum of $\tau_{\mathcal{B}_3}(P, 3/N)$ over all $N$-point sets $P \subset \R^3$. For every $N \ge 6$, balanced $3 + 3$ Radon partitions in $\R^3$ guarantee $H_N \le N - 3$ (so $H_N \cdot (3/N) < 2$ for all $N \le 8$), and explicit integer witnesses in $\Z^3$ establish the exact values
   \[
-    (H_6, H_7, H_8) \;=\; (3, 4, 5), \qquad 5 \;\le\; H_9 \;\le\; 6.
+    (H_6,H_7,H_8,H_9,H_{10})=(3,4,5,6,7).
   \]
+  In particular $H_{10}=7>\lfloor 20/3\rfloor$. For every integer $t\ge1$, separated copies of the ten-point witness give $H_{10t}\ge7t$ at $\varepsilon=3/(10t)$.
   \item \textbf{Four-tier coordinate-free minimum-vertex separations:} For range families $\mathcal{F}_1 \subseteq \mathcal{F}_2$ (under suitable ambient identifications), write $n^*(\mathcal{F}_1, \mathcal{F}_2)$ for the minimum integer $n$ for which there exists an $n$-element set hypergraph $\mathcal{H} \subseteq 2^{[n]}$ realizable (each edge must occur as a trace, and further traces are allowed) by $\mathcal{F}_2$ on some $n$ points but unrealizable by $\mathcal{F}_1$ on \emph{any} $n$ points. Letting $\mathcal{B}_2$, $\mathcal{E}_{[1/c, c]}$, $\mathcal{E}_{\mathrm{axis}}$, $\mathcal{B}_3$, $\mathcal{C}(\Sph^3)$, and $\mathcal{H}_4$ denote planar open disks, $c$-fat axis-parallel open ellipses, arbitrary axis-parallel open ellipses, open 3D balls, open spherical caps on $\Sph^3$, and open halfspaces in $\R^4$, we have the exact minimum separating sizes
   \begin{equation}\label{eq:four-tier-chain}
     \mathcal{B}_2 \;\subsetneq_{n^*=4}\; \mathcal{E}_{[5/6,\,6/5]} \;\subseteq\; \mathcal{E}_{\mathrm{axis}} \;\subsetneq_{n^*=5}\; \mathcal{B}_3 \;\subsetneq_{n^*=5}\; \mathcal{C}(\Sph^3) \;\subsetneq_{n^*=6}\; \mathcal{H}_4.
@@ -220,11 +222,12 @@ Ashok, Azmi, and Govindarajan~\cite{AAG14} study strong nets for specified value
 Several proofs in this paper combine subtle quantifier orderings across continuous scales $\varepsilon \downarrow 0$ with exact finite geometric certificates where omitting even a single interior sample point from a ball's trace would invalidate a hitting-set lower bound. To eliminate both analytic scale-bridging gaps and finite-certificate bugs, we formalized the core theorems of this paper in Lean~4~\cite{MU21} (toolchain \texttt{leanprover/\allowbreak lean4:\allowbreak v4.36.0} with Mathlib~\cite{Mathlib20}).
 
 \paragraph{Two-layer verification architecture.}
-The formalization is organized into two layers audited by a single build-and-axiom script (\texttt{check.ps1}) over $67$ exported theorems (Table~\ref{tab:lean-map} in Appendix~\ref{app:lean}):
+The original formalization has two layers audited by a single build-and-axiom script (\texttt{check.ps1}) over $67$ exported theorems (Table~\ref{tab:lean-map} in Appendix~\ref{app:lean}):
 \begin{enumerate}[leftmargin=1.8em,itemsep=2pt]
-  \item \emph{Zero-dependency algebraic and certificate kernel (\texttt{EpsNets3D}, $19$ audited theorems):} Built purely on the Lean~4.36 core library without external dependencies or compiler-trusted \texttt{native\_decide} axioms (using kernel reduction \texttt{decide} throughout). It formalizes the algebraic saddle identity, $q$-ary Cantor strip realization by 2D rectangles, 2D axis-parallel ellipses, and 3D open balls, staged binomial probability bounds with integer multiplicity scaling, all twelve positive and universal impossibility theorems of the four-tier minimal-vertex separation chain~\eqref{eq:four-tier-chain}, and all seven finite $\Z^3$ ball configurations of Theorem~\ref{thm:grail-and-sep}(1)--(2) (including $P_{9,3}$ establishing $5 \le H_9 \le 6$, the $P_{19,4}$ empty-circumsphere collapse $\tau_{\mathrm{empty}} = 7 < 10$, and slab confinement of all $838$ witness balls on $P_{25,6}$). In particular, \texttt{isValidHeavyBall} checks each ball's \emph{complete} intersection against $P$ (with a regression test rejecting partial sub-traces), while \texttt{certified\_upper\_bound\_semantic} and \texttt{emptyBaryCore\_blocks\_any\_empty\_continuous\_ballF} verify hitting against \emph{all} continuous 3D open balls.
+  \item \emph{Zero-dependency algebraic and certificate kernel (\texttt{EpsNets3D}, $19$ audited theorems):} Built purely on the Lean~4.36 core library without external dependencies or compiler-trusted \texttt{native\_decide} axioms (using kernel reduction \texttt{decide} throughout). It formalizes the algebraic saddle identity, $q$-ary Cantor strip realization by 2D rectangles, 2D axis-parallel ellipses, and 3D open balls, staged binomial probability bounds with integer multiplicity scaling, all twelve positive and universal impossibility theorems of the four-tier minimal-vertex separation chain~\eqref{eq:four-tier-chain}, and the original seven finite $\Z^3$ ball configurations (including the nonextremal $P_{9,3}$ with hitting number $5$, the $P_{19,4}$ empty-circumsphere collapse $\tau_{\mathrm{empty}} = 7 < 10$, and slab confinement of all $838$ witness balls on $P_{25,6}$). In particular, \texttt{isValidHeavyBall} checks each ball's \emph{complete} intersection against $P$ (with a regression test rejecting partial sub-traces), while \texttt{certified\_upper\_bound\_semantic} and \texttt{emptyBaryCore\_blocks\_any\_empty\_continuous\_ballF} verify hitting against \emph{all} continuous 3D open balls.
   \item \emph{Real-analysis and continuous-family layer (\texttt{EpsNetsAnalysis}, $48$ audited theorems):} Built on Mathlib's real numbers, natural logarithms, and right-neighborhood filters $\mathcal{N}_{>}(0)$. It proves the common rational scale and rational-data clause of Lemma~\ref{lem:uniform-saddle} (\texttt{UniformSaddle.lean}). It formalizes $F_{\mathcal{F}}(\varepsilon)$ over nonempty \texttt{Finset} inputs and proves~\eqref{eq:main-liminf} (\texttt{manuscript\_theorem\_32\_2b}) under both strict ($> \varepsilon |P|$) and standard ($\ge \varepsilon |P|$) thresholds; the end-to-end stereographic Cantor--Clifford dual 3D-ball construction with exact $\VCdim = 2$, heavy Set Cover $r/2$ gap, continuous-$\varepsilon$ logarithmic lower bound, and arbitrary-$n \ge m$ rational perturbation (\texttt{DualBalls.lean}); $K_{3,3}$-freeness and $(2+\eta)/\varepsilon$ strong nets for empty-ball boundaries (\texttt{EmptyBalls.lean}); unconditional derivations of $4$D Euler, ridge-diamond incidence, and~\eqref{eq:4d-facet-budget} on arbitrary full-dimensional point sets in $\R^4$ (\texttt{Polytope4DEuler.lean}), together with Gale facet exhaustiveness on both $\gamma_4$ and $\sigma_4 \subset \Sph^3$ and the common stereographic pole obstruction (\texttt{MomentCurveS3.lean}); the universal $r = 2$ ceiling, infinite disjoint translates achieving $\tau\varepsilon \ge 54/25$, and general-position tetrahedral circumsphere decomposition with rational perturbation (\texttt{TetrahedralAndTranslates.lean}); and the constructive four-sample proxy-disk weak net, conditional $625$-cell strong net with unbounded mesh/grid non-vacuity, and Base-$32$ dual $c$-fat ellipse lower bound (\texttt{Ellipses.lean}, \texttt{LocalSampling.lean}, \texttt{DualEllipses.lean}).
 \end{enumerate}
+The two new witnesses $P^*_{9,3}$ and $P^*_{10,3}$ are certified in a separate Lean project (\texttt{lean/critical}), whose theorem \texttt{critical\_three\_ball\_proof} covers continuous open balls and is audited separately from the $67$ declarations above.
 
 Every audited theorem is verified via \texttt{\#print axioms} to depend exclusively on Lean's three standard classical axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero \texttt{sorryAx} or custom axioms.
 
@@ -298,7 +301,7 @@ Pach and Tardos introduced the rectangle family in their coloring construction~\
 
 \subsection{Organization of the Technical Body}\label{subsec:org}
 
-Section~\ref{sec:primal-lb} proves Theorem~\ref{thm:main-liminf} (uniform saddle lifting, $q$-ary staged binomial concentration, continuous scale bridging, and stereographic dual 3D balls). Section~\ref{sec:empty-4d} proves Theorem~\ref{thm:empty-and-4d} ($K_{3,3}$-freeness of empty-ball boundaries, non-edge pair counting, and unconditional sharpness of constant $8$ on the $4$D moment curve). Section~\ref{sec:grail-sep} proves Theorem~\ref{thm:grail-and-sep} (certified $\Z^3$ ladder breaking $2/\varepsilon$, balanced Radon partitions in three dimensions and $(H_6,H_7,H_8)=(3,4,5)$, and all four minimum-vertex separations). Section~\ref{sec:cfat} proves Theorem~\ref{thm:cfat-spectrum} (constructive $c$-fat weak nets, proxy-cell strong nets with mesh/grid non-vacuity, and Base-$32$ dual lower bounds). Section~\ref{sec:open} formulates three concrete open problems, and Appendix~\ref{app:lean} lists the complete $67$-theorem Lean~4 correspondence and explicit $\Z^3$ coordinates.
+Section~\ref{sec:primal-lb} proves Theorem~\ref{thm:main-liminf} (uniform saddle lifting, $q$-ary staged binomial concentration, continuous scale bridging, and stereographic dual 3D balls). Section~\ref{sec:empty-4d} proves Theorem~\ref{thm:empty-and-4d} ($K_{3,3}$-freeness of empty-ball boundaries, non-edge pair counting, and unconditional sharpness of constant $8$ on the $4$D moment curve). Section~\ref{sec:grail-sep} proves Theorem~\ref{thm:grail-and-sep} (certified $\Z^3$ ladder breaking $2/\varepsilon$, balanced Radon partitions in three dimensions and $H_N=N-3$ for $6\le N\le10$, and all four minimum-vertex separations). Section~\ref{sec:cfat} proves Theorem~\ref{thm:cfat-spectrum} (constructive $c$-fat weak nets, proxy-cell strong nets with mesh/grid non-vacuity, and Base-$32$ dual lower bounds). Section~\ref{sec:open} formulates three concrete open problems, and Appendix~\ref{app:lean} lists the two original Lean projects, the separate three-point certificate, and the explicit $\Z^3$ coordinates.
 
 \section{Unit-Constant Primal Lower Bound for 3D Balls and Axis-Parallel Ellipses}\label{sec:primal-lb}
 
@@ -642,7 +645,7 @@ A common stereographic pole outside a facet's closed outward cap projects that c
 
 \section{Nonempty Balls Breaking \texorpdfstring{$2/\varepsilon$}{2/epsilon}, Small-\texorpdfstring{$N$}{N} Extremals, and Four-Tier Separations}\label{sec:grail-sep}
 
-In this section we prove Theorem~\ref{thm:grail-and-sep}: Subsection~\ref{subsec:grail-ladder} establishes the tetrahedral-and-planar exact decomposition and certifies the integer ladder $P_{19,4}, P_{28,5}, P_{25,6} \subset \Z^3$ exceeding $2/\varepsilon$; Subsection~\ref{subsec:small-r3} proves the balanced $3+3$ Radon ceiling $H_N \le N - 3$ and determines $(H_6, H_7, H_8) = (3, 4, 5)$; and Subsection~\ref{subsec:four-tier} proves all four coordinate-free minimum-vertex separations in~\eqref{eq:four-tier-chain}.
+In this section we prove Theorem~\ref{thm:grail-and-sep}: Subsection~\ref{subsec:grail-ladder} establishes the tetrahedral-and-planar exact decomposition and certifies the integer ladder $P_{19,4}, P_{28,5}, P_{25,6} \subset \Z^3$ exceeding $2/\varepsilon$; Subsection~\ref{subsec:small-r3} proves the balanced $3+3$ Radon ceiling $H_N \le N - 3$ and determines $H_N=N-3$ for $6\le N\le10$; and Subsection~\ref{subsec:four-tier} proves all four coordinate-free minimum-vertex separations in~\eqref{eq:four-tier-chain}.
 
 \subsection{Tetrahedral Decomposition and the Certified \texorpdfstring{$\Z^3$}{Z3} Ladder Above \texorpdfstring{$2/\varepsilon$}{2/epsilon}}\label{subsec:grail-ladder}
 
@@ -673,10 +676,11 @@ The explicit integer point sets $P_{19,4}, P_{28,5}, P_{25,6} \subset \Z^3$ are 
   \item \emph{Exact integral hitting number $\tau$:} On the lower-bound side, an explicit finite branching tree (\texttt{verifyExactLowerBound}) proves that every subset $S \subseteq P_{N,r}$ of size $|S| \le \tau - 1$ misses at least one certified full-intersection $r$-ball. On the upper-bound side (\texttt{verifyExactUpperBound}), an explicit $\tau$-element subset $N^* \subseteq P_{N,r}$ is paired with rational $4$D-paraboloid Radon-core certificates blocking every $r$-element subset of $P_{N,r} \setminus N^*$ from being separated from $N^*$. The soundness lemma \texttt{certified\_upper\_bound\_semantic} then shows that $N^*$ hits \emph{every} continuous open ball $B \subset \R^3$ containing at least $r$ points of $P_{N,r}$.
   \item \emph{Exact fractional hitting optimum $\tau_{\LP} = N/r$:} Assigning weight $x_i = 1/r$ to each of the $N$ points gives a primal fractional hitting solution of cost $N/r$. Conversely, an explicit nonnegative rational weight vector $y$ supported on at most $N$ certified $r$-balls (e.g., the $10$-ball table with weights in multiples of $1/4$ for $P_{19,4}$ in Table~\ref{tab:p19-dual}) satisfies $\sum_{e \ni i} y_e = 1$ for every vertex $i \in [N]$ and $\sum_e y_e = N/r$. By LP weak duality (\texttt{certified\_dual\_lp\_weak\_duality}), $\tau_{\LP} = N/r$ identically, yielding $\frac{\tau}{\tau_{\LP}} = \tau \cdot \frac{r}{N} = \frac{40}{19}, \frac{15}{7}, \frac{54}{25}$ for $(N, r) = (19, 4), (28, 5), (25, 6)$.
 \end{enumerate}
-The coordinates of $P_{25,6}$ have one coplanar quadruple. With zero-based indexing, points $4,19,20,23$ lie on $-631x-964y+835z=13040$. Its hitting-number certificates use the coordinates directly. For the trace counts in the seven finite instances, the following check also covers this degeneracy. In parameters $(a,b)\in\R^3\times\R$, a point $p$ is inside when $\|p\|^2-a\cdot p-b<0$. Shrinking a nonempty open ball slightly removes all boundary equalities without changing its finite trace. The rows $(p,1)$ span $\R^4$ for each sample. Thus the closure of each nonempty sign cell is a polyhedron containing no line, and has a vertex. At such a vertex four independent tight constraints determine a sphere. Integer sphere-power tests verify that every such sphere has exactly those four boundary points. Enumerating its interior together with each boundary subset of the required size therefore includes every trace. The enumeration agrees with the independently verified rational ball witnesses in all seven instances.
+The coordinates of $P_{25,6}$ have one coplanar quadruple. With zero-based indexing, points $4,19,20,23$ lie on $-631x-964y+835z=13040$. The positive open halfspace of this plane contains precisely the six points with indices $\{5,8,13,14,22,24\}$. Their index set also occurs among the traces enumerated from nondegenerate circumspheres. The hitting-number certificates use the coordinates directly. For the trace counts in the original seven instances, the following check also covers this degeneracy. In parameters $(a,b)\in\R^3\times\R$, a point $p$ is inside when $\|p\|^2-a\cdot p-b<0$. Shrinking a nonempty open ball slightly removes all boundary equalities without changing its finite trace. The rows $(p,1)$ span $\R^4$ for each sample. Thus the closure of each nonempty sign cell is a polyhedron containing no line, and has a vertex. At such a vertex four independent tight constraints determine a sphere. Integer sphere-power tests verify that every such sphere has exactly those four boundary points. Enumerating its interior together with each boundary subset of the required size therefore includes every trace. The enumeration agrees with the independently verified rational ball witnesses in all seven instances.
 
 The lower-bound proof for $P_{25,6}$ uses $780$ of its $838$ traces. The certificate \texttt{n25r6\_inventory\_838} checks all $838$ for distinctness, exact intersection with the sample, and confinement to $|x|<10^7$.
 For any integer $t\ge 1$, translate copy $j$ by $(3\cdot 10^7 j,0,0)$ for $0\le j<t$. Both the sample and its witnesses lie in the indicated slab, so the translated slabs are disjoint and their samples form a $25t$-point set $P^{(t)}$. At $\varepsilon=6/(25t)$ each translated witness still contains exactly six sample points. The $780$ lower-bound witnesses in each copy therefore force every strong $\varepsilon$-net to pick at least nine points there ($|N| \ge 9t$), so $\varepsilon |N| \ge \frac{6}{25t}\cdot 9t = \frac{54}{25} = 2.16$ (\texttt{infinite\_translates\_54\_25\_lower\_bound}). Finally, restricting $P_{19,4}$ to its $65$ empty circumspheres reduces $\tau$ from $10$ down to $7$ ($\tau\varepsilon = 28/19 \approx 1.4737$, \texttt{n19r4\_empty\_balls\_exact\_tau\_7F}).
+The fractional optimum on these $65$ boundary traces is still $19/4$. Uniform vertex weights $1/4$ are feasible. In the supplementary file \texttt{finite-supplement.json}, a rational matching on $12$ of the empty tetrahedra gives load exactly $1$ at each vertex. Summing the loads counts each edge four times, so its dual value is $19/4$ as well.
 \end{proof}
 
 \begin{table}[t]
@@ -691,6 +695,8 @@ $P_{6,3}$ (\texttt{n6r3}) & $6$ & $3$ & $19$ & $3$ & $2$ & --- & $3/2 = 1.5000$ 
 $P_{7,3}$ (\texttt{n7r3}) & $7$ & $3$ & $24$ & $4$ & $\le 7/3$ & --- & $12/7 \approx 1.7143$ & \texttt{decide} $\checkmark$ \\
 $P_{8,3}$ (\texttt{n8r3}) & $8$ & $3$ & $36$ & $5$ & $\le 8/3$ & --- & $15/8 = 1.8750$ & \texttt{decide} $\checkmark$ \\
 $P_{9,3}$ (\texttt{n9r3}) & $9$ & $3$ & $48$ & $5$ & $\le 3$ & --- & $5/3 \approx 1.6667$ & \texttt{decide} $\checkmark$ \\
+$P^*_{9,3}$ & $9$ & $3$ & $54$ & $6$ & $\le 3$ & --- & $2$ & \texttt{critical} $\checkmark$ \\
+$P^*_{10,3}$ & $10$ & $3$ & $71$ & $7$ & $\le 10/3$ & --- & $21/10$ & \texttt{critical} $\checkmark$ \\
 \midrule
 \textbf{$P_{19,4}$ (\texttt{n19r4})} & $19$ & $4$ & $310$ {\footnotesize ($65$ empty)} & $\mathbf{10}$ {\footnotesize (empty: $7$)} & $\mathbf{19/4}$ & $10$ balls & $\mathbf{40/19 \approx 2.1053}$ & \texttt{decide} $\checkmark$ \\
 \textbf{$P_{28,5}$ (\texttt{n28r5})} & $28$ & $5$ & $843$ {\footnotesize ($0$ empty)} & $\mathbf{12}$ & $\mathbf{28/5}$ & $28$ balls & $\mathbf{15/7 \approx 2.1429}$ & \texttt{decide} $\checkmark$ \\
@@ -698,7 +704,7 @@ $P_{9,3}$ (\texttt{n9r3}) & $9$ & $3$ & $48$ & $5$ & $\le 3$ & --- & $5/3 \appro
 \bottomrule
 \end{tabular}%
 }
-\caption{Seven integer configurations. Lean checks the hitting-number certificates (Table~\ref{tab:lean-map}). The independent integer enumeration in the accompanying code checks the trace counts. Every ball certificate passes full-sample intersection checking over $P_{N,r}$, and every upper bound holds over all continuous open balls in $\R^3$.}
+\caption{Nine integer configurations. The two starred rows use the separate three-point Lean certificate. Table~\ref{tab:lean-map} covers the other seven. The independent integer enumeration in the accompanying code checks the trace counts. Every ball certificate passes full-sample intersection checking over $P_{N,r}$, and every upper bound holds over all continuous open balls in $\R^3$.}
 \label{tab:grail-ladder}
 \end{table}
 
@@ -728,9 +734,13 @@ Then $\Delta(p_i) > 0$ for all $i \in U$ and $\Delta(p_j) < 0$ for all $j \in V$
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:grail-and-sep}(2)]
-Let $P \subset \R^3$ be any set of $N \ge 6$ distinct points. Choose any $6$-element subset $P_6 \subseteq P$, and let $P_6 = P_U \sqcup P_V$ ($|P_U| = |P_V| = 3$) be the partition guaranteed by Lemma~\ref{lem:balanced-6pt}, where without loss of generality no open ball in $\R^3$ can contain $P_U$ while missing $P_V$. Define $N^* := P \setminus P_U$. Then $|N^*| = N - 3$ and $P_V \subseteq N^*$. For any open ball $B \subset \R^3$ satisfying $|B \cap P| \ge 3$, if $B \cap N^* = \emptyset$ then $B \cap P \subseteq P \setminus N^* = P_U$; since $|P_U| = 3$, this forces $B \cap P = P_U$, meaning $B$ contains $P_U$ and misses $P_V \subseteq N^*$, contradicting Lemma~\ref{lem:balanced-6pt}. Thus $N^*$ is a valid strong $(3/N)$-net of size $N - 3$, proving $H_N \le N - 3$ for all $N \ge 6$ (in particular $H_6 \le 3$, $H_7 \le 4$, $H_8 \le 5$, and $H_9 \le 6$).
+Let $P \subset \R^3$ be any set of $N \ge 6$ distinct points. Choose any $6$-element subset $P_6 \subseteq P$, and let $P_6 = P_U \sqcup P_V$ ($|P_U| = |P_V| = 3$) be the partition guaranteed by Lemma~\ref{lem:balanced-6pt}, where without loss of generality no open ball in $\R^3$ can contain $P_U$ while missing $P_V$. Define $N^* := P \setminus P_U$. Then $|N^*| = N - 3$ and $P_V \subseteq N^*$. For any open ball $B \subset \R^3$ satisfying $|B \cap P| \ge 3$, if $B \cap N^* = \emptyset$ then $B \cap P \subseteq P \setminus N^* = P_U$; since $|P_U| = 3$, this forces $B \cap P = P_U$, meaning $B$ contains $P_U$ and misses $P_V \subseteq N^*$, contradicting Lemma~\ref{lem:balanced-6pt}. Thus $N^*$ is a valid strong $(3/N)$-net of size $N - 3$, proving $H_N \le N - 3$ for all $N \ge 6$.
 
-Matching lower bounds $H_6 \ge 3$, $H_7 \ge 4$, and $H_8 \ge 5$ are certified by the explicit integer configurations $P_{6,3}, P_{7,3}, P_{8,3} \subset \Z^3$ in Table~\ref{tab:grail-ladder} and Appendix~\ref{app:coords} (\texttt{exact\_continuous\_H6\_H7\_H8\_theoremF}): on $P_{6,3}$, $19$ of the $\binom{6}{3} = 20$ triples are realized by rational open balls (every four-element set thus contains a realized triple, and $\tau = 6 - 3 = 3$); on $P_{7,3}$ ($24$ realized $3$-ball traces) and $P_{8,3}$ ($36$ realized $3$-ball traces), every $4$-element subset contains at least one realized $3$-ball trace, so the largest subset containing no such trace has size $3$, giving $\tau(P_{7,3}, 3/7) = 7 - 3 = 4$ and $\tau(P_{8,3}, 3/8) = 8 - 3 = 5$. Appending $(1000, 1501, 2309)$ to $P_{8,3}$ gives the $9$-point configuration $P_{9,3}$ with $48$ realized $3$-ball traces and exact hitting number $\tau = 5$ (\texttt{exact\_continuous\_H9\_boundsF}), so $5 \le H_9 \le 6$.
+Matching lower bounds $H_6 \ge 3$, $H_7 \ge 4$, and $H_8 \ge 5$ are certified by the explicit integer configurations $P_{6,3}, P_{7,3}, P_{8,3} \subset \Z^3$ in Table~\ref{tab:grail-ladder} and Appendix~\ref{app:coords} (\texttt{exact\_continuous\_H6\_H7\_H8\_theoremF}): on $P_{6,3}$, $19$ of the $\binom{6}{3} = 20$ triples are realized by rational open balls (every four-element set thus contains a realized triple, and $\tau = 6 - 3 = 3$); on $P_{7,3}$ ($24$ realized $3$-ball traces) and $P_{8,3}$ ($36$ realized $3$-ball traces), every $4$-element subset contains at least one realized $3$-ball trace, so the largest subset containing no such trace has size $3$, giving $\tau(P_{7,3}, 3/7) = 7 - 3 = 4$ and $\tau(P_{8,3}, 3/8) = 8 - 3 = 5$. Appending $(1000, 1501, 2309)$ to $P_{8,3}$ gives the $9$-point configuration $P_{9,3}$ with $48$ realized $3$-ball traces and exact hitting number $\tau = 5$ (\texttt{exact\_continuous\_H9\_boundsF}).
+
+\witnessauthor{} constructed the two starred configurations in Appendix~\ref{app:coords} and formalized their certificates. On $P^*_{9,3}$, $36$ of the $54$ exact three-point traces suffice to cover all $\binom94=126$ four-element subsets, in the sense that each four-element subset contains one of these traces. On $P^*_{10,3}$, $54$ of the $71$ traces cover all $\binom{10}{4}=210$ four-element subsets in the same sense. Each selected triple is the entire intersection of a specified rational open ball with the sample. Any candidate net of size at most $N-4$ leaves four points outside it, hence misses one of the specified balls. Together with the universal bound this proves $H_9=6$ and $H_{10}=7$.
+
+For the translation claim choose $M>0$ large enough that the ten points and their $54$ bounded witness balls all lie in $|x|<M$. Translate both the points and the balls by $(3Mj,0,0)$ for $0\le j<t$. The slabs are disjoint, so each translated ball still cuts out exactly its original triple on the union of all $10t$ points. At $\varepsilon=3/(10t)$ any strong net must therefore contain at least seven points from each copy. Thus $H_{10t}\ge7t$ and $\varepsilon H_{10t}\ge21/10$.
 \end{proof}
 
 \subsection{Coordinate-Free Minimal-Vertex Separations Across All Four Tiers}\label{subsec:four-tier}
@@ -805,10 +815,10 @@ Pick $p = (p_x, p_y) \in E_s \cap E$, and write $u_x := p_x - c_{x,s}$, $u_y := 
 First consider a single coordinate axis with offset $u \in (-R_s, R_s)$ and center shift $\delta \in \R$:
 \begin{itemize}[leftmargin=1.6em,itemsep=2pt]
   \item \emph{Near band ($|\delta| \le \frac{3}{2}R_s$):} Since $\frac{8\delta}{R_s} \in [-12, 12]$, choosing the nearest integer $k \in \{-12, \dots, 12\}$ to $\frac{8\delta}{R_s}$ gives $g := \frac{k}{8}R_s$ with $|g - \delta| \le \frac{1}{16}R_s$. Every $g'$ with $|g' - g| \le \frac{1}{16}R_s$ then satisfies $|g' - \delta| \le \frac{1}{8}R_s$, so $(g' - \delta)^2 \le \frac{1}{64}R_s^2$.
-  \item \emph{Far band ($|\delta| > \frac{3}{2}R_s$):} If $\delta > \frac{3}{2}R_s$, choose $k = +12$ ($g = \frac{3}{2}R_s$). Every $g'$ with $|g' - g| \le \frac{1}{16}R_s$ satisfies $\frac{23}{16}R_s \le g' \le \frac{25}{16}R_s < \delta$, while $u < R_s$ implies $\delta - u > \delta - R_s > (\delta - g') + \frac{7}{16}R_s$. Hence
+  \item \emph{Far band ($|\delta| > \frac{3}{2}R_s$):} If $\delta > \frac{3}{2}R_s$, choose $k=12$ and $g=\frac32 R_s$. Then $23R_s/16\le g'\le25R_s/16$. Since $u<R_s$ and $2\delta>3R_s$, we have $g'-u>7R_s/16$ and $2\delta-u-g'>(48-16-25)R_s/16=7R_s/16$. Consequently
   \[
     (u - \delta)^2 - (g' - \delta)^2
-    \;=\; \big((\delta - u) - (\delta - g')\big)\big((\delta - u) + (\delta - g')\big)
+    \;=\; (g'-u)(2\delta-u-g')
     \;>\; \left(\frac{7}{16}R_s\right)^2 \;=\; \frac{49}{256}R_s^2.
   \]
   Symmetrically, if $\delta < -\frac{3}{2}R_s$, choosing $k = -12$ gives $(u - \delta)^2 - (g' - \delta)^2 > \frac{49}{256}R_s^2$ for all $|g' - g| \le \frac{1}{16}R_s$.
@@ -922,14 +932,15 @@ Theorem~\ref{thm:main-liminf}(1) and Haussler--Welzl~\cite{HW87} bracket the wor
   (1 - o(1))\,\frac{1}{\varepsilon}\ln\ln\frac{1}{\varepsilon} \;\le\; F_{\mathcal{E}_{\mathrm{axis}}}(\varepsilon) \;\le\; F_{\mathcal{B}_3}(\varepsilon) \;\le\; (4 + o(1))\,\frac{1}{\varepsilon}\ln\frac{1}{\varepsilon}.
 \]
 Can one attain the lower bound $\Omega(\varepsilon^{-1}\log(1/\varepsilon))$ for $F_{\mathcal{B}_3}$ asked for in~\cite[Open Problem~5]{MV17}? On the upper-bound side, can one prove $o(\varepsilon^{-1}\log(1/\varepsilon))$, or even match the double-logarithmic rate for planar rectangles? A sharp testbed on the combinatorial side is the $5$-layer, $135$-vertex Pach--Tardos $3$-uniform hypergraph $R(3, 4, 3)$ ($621$ hyperedges): direct computer verification shows that for \emph{every} subset of at most $6$ vertices of $R(3, 4, 3)$, the induced trace of all $621$ hyperedges \emph{is} realizable by bounded open balls in $\R^3$, so no $\le 6$-point Radon obstruction rules out global $3$D-ball realization of deeper derangement trees. Conversely, on the upper-bound side, deciding whether $F_{\mathcal{E}_{\mathrm{axis}}}(\varepsilon) = o(\varepsilon^{-1}\log(1/\varepsilon))$ isolates the two-dimensional shared-axis core of the problem.
+One obstruction to transferring a rectangle upper bound is already visible on four points. On $\{(1,2),(3,1),(4,-1/2),(2,-5/2)\}$, axis-parallel ellipses with center $c_x\le0$ realize all $16$ subsets. Three-sided rectangles of the form $\{x<x_{\max},\,y_{\min}<y<y_{\max}\}$ cannot shatter any four points. Indeed, among four points, one can be omitted from a choice of three representatives for maximum $x$, minimum $y$ and maximum $y$. Every such rectangle containing those representatives also contains the omitted point. The ellipse witnesses are verified in \texttt{primal\_gap\_obstructions\_proof}. This excludes an exact replacement of each anchored ellipse trace by one such rectangle. It leaves the asymptotic net-size question open.
 \end{openproblem}
 
 \begin{openproblem}[Unconditional Strong $\varepsilon$-Nets for $c$-Fat Axis-Parallel Ellipses]\label{op:cfat-strong}
 Theorem~\ref{thm:cfat-spectrum} constructs $O((1+\log c)/\varepsilon)$-size \emph{weak} $\varepsilon$-nets for $\mathcal{E}_{[1/c, c]}$ on arbitrary planar point sets, and $O(\kappa(1+\log c)/\varepsilon)$-size \emph{strong} $\varepsilon$-nets under the proxy-cell local sampling condition. Can one construct unconditional strong $\varepsilon$-nets of size $O((1+\log c)/\varepsilon)$ for $\mathcal{E}_{[1/c, c]}$ on \emph{every} finite planar point set $P \subset \R^2$ (for instance, by combining dyadic aspect-ratio bucketing with shallow cuttings or local geometric dominance on $2$-fat ellipses)?
 \end{openproblem}
 
-\begin{openproblem}[The Critical $3$-Point Ball Threshold $r = 3$ and $H_9 \in \{5, 6\}$]\label{op:r3-threshold}
-Theorem~\ref{thm:grail-and-sep} shows that open $3$D balls strictly exceed $2/\varepsilon$ already at $r = 4$ ($\tau\varepsilon = 40/19 > 2$ on $N = 19$ points), whereas at $r = 2$ one always has $\tau\varepsilon \le 2 - 2/N < 2$. At the critical threshold $r = 3$ ($\varepsilon = 3/N$), Theorem~\ref{thm:grail-and-sep}(2) proves $(H_6, H_7, H_8) = (3, 4, 5)$ and $5 \le H_9 \le 6$, while larger integer constructions achieve $\tau = 20$ at $N = 31$ ($\tau\varepsilon = 60/31 \approx 1.9355 < 2$). Does every finite point set $P \subset \R^3$ of size $N \ge 3$ satisfy $\tau_{\mathcal{B}_3}(P, 3/N) \le \lfloor 2N/3\rfloor$ (equivalently, does every $N$-point set contain a subset of size $\lceil N/3\rceil$ free of $\ge 3$-point open balls), and is $H_9 = 5$ or $H_9 = 6$?
+\begin{openproblem}[Three-point ball traces beyond ten points]\label{op:r3-threshold}
+For which $N>10$ does the Radon bound $H_N\le N-3$ remain sharp? In particular, is $H_{11}=7$ or $8$, and is $H_{12}=8$ or $9$? The supplementary data give an eleven-point sample with $81$ exact three-point traces and a twelve-point sample with $97$. Integer enumeration verifies that each of the $\binom{11}{5}=462$ or $\binom{12}{5}=792$ five-element subsets contains an exact three-point trace of its respective sample. The complement argument gives $H_{11}\ge7$ and $H_{12}\ge8$. The ten-point witness already disproves the proposed universal bound $H_N\le\lfloor2N/3\rfloor$.
 \end{openproblem}
 
 \appendix
@@ -938,7 +949,7 @@ Theorem~\ref{thm:grail-and-sep} shows that open $3$D balls strictly exceed $2/\v
 
 \subsection{Complete \texorpdfstring{$67$}{67}-Theorem Axiom-Audited Formalization Map}\label{app:lean-map}
 
-Table~\ref{tab:lean-map} lists all $67$ exported Lean~4 (\texttt{v4.36.0}) theorems audited by the Layer~1 check file \texttt{lean/\allowbreak checks/\allowbreak Certificates.lean} ($19$ theorems in \texttt{EpsNets3D}) and the Layer~2 check file \texttt{lean/\allowbreak analysis/\allowbreak checks/\allowbreak Axioms.lean} ($48$ theorems in \texttt{EpsNetsAnalysis}). Running \texttt{./check.ps1} builds both layers, runs the full-intersection and distinctness regression tests, and verifies that every listed declaration depends solely on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+Table~\ref{tab:lean-map} lists all $67$ exported Lean~4 (\texttt{v4.36.0}) theorems audited by the Layer~1 check file \texttt{lean/\allowbreak checks/\allowbreak Certificates.lean} ($19$ theorems in \texttt{EpsNets3D}) and the Layer~2 check file \texttt{lean/\allowbreak analysis/\allowbreak checks/\allowbreak Axioms.lean} ($48$ theorems in \texttt{EpsNetsAnalysis}). Running \texttt{./check.ps1} builds both layers, runs the full-intersection and distinctness regression tests, and verifies that every listed declaration depends solely on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. The additional project \texttt{lean/critical} checks the universal $N-3$ bound and the two starred examples through \texttt{critical\_three\_ball\_proof}. Its build instructions accompany the source.
 
 \begin{table}[htbp]
 \centering
@@ -961,7 +972,7 @@ Prop.~\ref{prop:moment4-sharp} (Gale exhaustiveness on $\gamma_4$ \& $\sigma_4 \
 \midrule
 Prop.~\ref{prop:tet-decomp} ($r=2$ ceiling \& general-position tetrahedral decomposition) & \texttt{TetrahedralAndTranslates.lean} & \texttt{universal\_r2\_ball\_bound}, \texttt{quadratic\_absorbing\_ball\_perturbation\_identity}, \texttt{general\_position\_ball\_tetrahedral\_decomposition}, \texttt{rational\_tetrahedral\_ball\_perturbation} \\
 Thm.~\ref{thm:grail-and-sep}(1) ($r=4,5,6$ $\Z^3$ ladder, empty collapse $\tau=7$, $25t$ translates) & \texttt{EpsNets3D.lean}, \texttt{ExtraCertSoundness.lean}, \texttt{BallInventory.lean}, \texttt{TetrahedralAndTranslates.lean} & \texttt{holy\_grail\_continuous\_3d\_balls\_ladderF}, \texttt{n19r4\_empty\_balls\_exact\_tau\_7F}, \texttt{n25r6\_confined\_lower\_boundF}, \texttt{n25r6\_inventory\_838}, \texttt{infinite\_translates\_54\_25\_lower\_bound} \\
-Thm.~\ref{thm:grail-and-sep}(2) ($(H_6,H_7,H_8)=(3,4,5)$, $5 \le H_9 \le 6$, $H_N \le N-3$) & \texttt{EpsNets3D.lean}, \texttt{ExtraCertSoundness.lean} & \texttt{exact\_continuous\_H6\_H7\_H8\_theoremF}, \texttt{exact\_continuous\_H9\_boundsF} \\
+Thm.~\ref{thm:grail-and-sep}(2) ($(H_6,H_7,H_8)=(3,4,5)$, $\tau(P_{9,3},3/9)=5$, $H_N \le N-3$) & \texttt{EpsNets3D.lean}, \texttt{ExtraCertSoundness.lean} & \texttt{exact\_continuous\_H6\_H7\_H8\_theoremF}, \texttt{exact\_continuous\_H9\_boundsF} \\
 Thm.~\ref{thm:grail-and-sep}(3) Tier~1 ($n^*=4$, $\mathcal{B}_2 \subsetneq \mathcal{E}_{6/5}$) & \texttt{GaussianAndSeparations.lean} & \texttt{universal\_no\_4pts\_shattered\_by\_disksF}, \texttt{exists\_4pts\_shattered\_by\_6\_5\_fat\_ellipsesF}, \texttt{universal\_3pts\_disk\_eq\_axis\_ellipseF} \\
 Thm.~\ref{thm:grail-and-sep}(3) Tier~2 ($n^*=5$, $\mathcal{E}_{\mathrm{axis}} \subsetneq \mathcal{B}_3$) & \texttt{GaussianAndSeparations.lean} & \texttt{universal\_no\_5pts\_shattered\_by\_axis\_ellipsesF}, \texttt{universal\_no\_5pts\_realizes\_H5\_le3\_by\_axis\_ellipsesF}, \texttt{exists\_5pts\_in\_F3\_realizing\_H5\_le3\_by\_3d\_ballsF} \\
 Thm.~\ref{thm:grail-and-sep}(3) Tier~3 ($n^*=5$, $\mathcal{B}_3 \subsetneq \mathcal{C}(\Sph^3)$) & \texttt{GaussianAndSeparations.lean} & \texttt{universal\_no\_5pts\_shattered\_by\_3d\_ballsF}, \texttt{exists\_5pts\_on\_unit\_S3\_shattered\_by\_capsF}, \texttt{exists\_4pts\_in\_F3\_shattered\_by\_3d\_ballsF} \\
@@ -974,13 +985,13 @@ Lem.~\ref{lem:pt-2-1} \& Thm.~\ref{thm:cfat-spectrum}(3) (Dual $c$-fat) & \textt
 \bottomrule
 \end{tabular}%
 }
-\caption{Complete mapping between the theorems of this paper and the $67$ axiom-audited theorems in the two-layer Lean~4 (\texttt{v4.36.0}) verification artifact ($19$ in \texttt{EpsNets3D} + $48$ in \texttt{EpsNetsAnalysis}).}
+\caption{Theorem correspondence for the $67$ axiom-audited theorems in the two-layer Lean~4 (\texttt{v4.36.0}) verification artifact ($19$ in \texttt{EpsNets3D} + $48$ in \texttt{EpsNetsAnalysis}).}
 \label{tab:lean-map}
 \end{table}
 
 \subsection{Explicit Integer Coordinates and Dual Matching Certificate}\label{app:coords}
 
-All seven certified integer point sets in $\Z^3$ (indexed $0, \dots, N-1$) are given explicitly below:
+The nine configurations in Table~\ref{tab:grail-ladder} have the following integer coordinates, in index order starting at zero.
 \begin{itemize}[leftmargin=1.6em,itemsep=3pt]
   \item \textbf{$P_{6,3}$ ($N = 6, r = 3, \tau = 3$):}
   \[
@@ -991,6 +1002,21 @@ All seven certified integer point sets in $\Z^3$ (indexed $0, \dots, N-1$) are g
     P_{7,3} = \big\{(6,1,2),\;(-5,7,-1),\;(-4,-6,3),\;(2,-3,-7),\;(1,4,8),\;(-7,2,-5),\;(5,-5,4)\big\},
   \]
   and $P_{8,3} = P_{7,3} \cup \{(38, 20, 22)\}$ (appending $(1000, 1501, 2309)$ yields the $9$-point witness with $48$ realized $3$-ball traces and $\tau = 5$).
+  \item \textbf{$P^*_{9,3}$ ($\tau=6$) and $P^*_{10,3}$ ($\tau=7$):} In the nine-point sample the ordered triples are
+  \[
+  \begin{aligned}
+  &(2,12,1),\ (8,-6,-9),\ (-2,6,-4),\ (8,8,20),\ (9,-20,7),\\
+  &(4,-5,2),\ (-2,13,0),\ (9,-7,5),\ (-6,-4,-17).
+  \end{aligned}
+  \]
+  The ten-point sample has coordinates
+  \[
+  \begin{aligned}
+  &(-75,-44,-67),\ (44,-69,75),\ (4,-3,-16),\ (119,57,-44),\\
+  &(31,15,-14),\ (-9,14,41),\ (15,80,-42),\ (-19,-21,-21),\\
+  &(-5,13,14),\ (-59,64,66).
+  \end{aligned}
+  \]
   \item \textbf{$P_{19,4}$ ($N = 19, r = 4, \tau = 10, \tau_{\LP} = 19/4, \tau\varepsilon = 40/19$):}
   \begin{align*}
     \big\{&(5,5,4),\;(18,-14,-18),\;(-5,12,4),\;(9,-5,8),\;(-13,-12,1),\;(29,-16,3),\\
