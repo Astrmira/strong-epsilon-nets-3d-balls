@@ -47,9 +47,7 @@
 \newcommand{\LP}{\mathrm{LP}}
 
 \title{\textbf{Superlinear Strong $\varepsilon$-Nets for Three-Dimensional\\Euclidean Balls and Axis-Parallel Ellipses}}
-\newcommand{\witnessauthor}{One of the authors}
 \author{Xu Cao\\{\small Astrmira Tech.}\\{\small\href{mailto:x.cao@astrmira.com}{\nolinkurl{x.cao@astrmira.com}}} \and Wenxuan Xiao\\{\small Astrmira Tech.}\\{\small\href{mailto:w.xiao@astrmira.com}{\nolinkurl{w.xiao@astrmira.com}}} \and Wenrui Zhao\\{\small Shandong University}\\{\small\href{mailto:infinite-vector@outlook.com}{\nolinkurl{infinite-vector@outlook.com}}}}
-\renewcommand{\witnessauthor}{Wenrui Zhao}
 \hypersetup{pdftitle={Superlinear Strong epsilon-Nets for Three-Dimensional Euclidean Balls and Axis-Parallel Ellipses},pdfauthor={Xu Cao, Wenxuan Xiao, Wenrui Zhao}}
 \date{}
 
@@ -738,7 +736,7 @@ Let $P \subset \R^3$ be any set of $N \ge 6$ distinct points. Choose any $6$-ele
 
 Matching lower bounds $H_6 \ge 3$, $H_7 \ge 4$, and $H_8 \ge 5$ are certified by the explicit integer configurations $P_{6,3}, P_{7,3}, P_{8,3} \subset \Z^3$ in Table~\ref{tab:grail-ladder} and Appendix~\ref{app:coords} (\texttt{exact\_continuous\_H6\_H7\_H8\_theoremF}): on $P_{6,3}$, $19$ of the $\binom{6}{3} = 20$ triples are realized by rational open balls (every four-element set thus contains a realized triple, and $\tau = 6 - 3 = 3$); on $P_{7,3}$ ($24$ realized $3$-ball traces) and $P_{8,3}$ ($36$ realized $3$-ball traces), every $4$-element subset contains at least one realized $3$-ball trace, so the largest subset containing no such trace has size $3$, giving $\tau(P_{7,3}, 3/7) = 7 - 3 = 4$ and $\tau(P_{8,3}, 3/8) = 8 - 3 = 5$. Appending $(1000, 1501, 2309)$ to $P_{8,3}$ gives the $9$-point configuration $P_{9,3}$ with $48$ realized $3$-ball traces and exact hitting number $\tau = 5$ (\texttt{exact\_continuous\_H9\_boundsF}).
 
-\witnessauthor{} constructed the two starred configurations in Appendix~\ref{app:coords} and formalized their certificates. On $P^*_{9,3}$, $36$ of the $54$ exact three-point traces suffice to cover all $\binom94=126$ four-element subsets, in the sense that each four-element subset contains one of these traces. On $P^*_{10,3}$, $54$ of the $71$ traces cover all $\binom{10}{4}=210$ four-element subsets in the same sense. Each selected triple is the entire intersection of a specified rational open ball with the sample. Any candidate net of size at most $N-4$ leaves four points outside it, hence misses one of the specified balls. Together with the universal bound this proves $H_9=6$ and $H_{10}=7$.
+Appendix~\ref{app:coords} gives the coordinates of both starred configurations. On $P^*_{9,3}$, $36$ of the $54$ exact three-point traces suffice to cover all $\binom94=126$ four-element subsets, in the sense that each four-element subset contains one of these traces. On $P^*_{10,3}$, $54$ of the $71$ traces cover all $\binom{10}{4}=210$ four-element subsets in the same sense. Each selected triple is the entire intersection of a specified rational open ball with the sample. Any candidate net of size at most $N-4$ leaves four points outside it, hence misses one of the specified balls. Together with the universal bound this proves $H_9=6$ and $H_{10}=7$.
 
 For the translation claim choose $M>0$ large enough that the ten points and their $54$ bounded witness balls all lie in $|x|<M$. Translate both the points and the balls by $(3Mj,0,0)$ for $0\le j<t$. The slabs are disjoint, so each translated ball still cuts out exactly its original triple on the union of all $10t$ points. At $\varepsilon=3/(10t)$ any strong net must therefore contain at least seven points from each copy. Thus $H_{10t}\ge7t$ and $\varepsilon H_{10t}\ge21/10$.
 \end{proof}
