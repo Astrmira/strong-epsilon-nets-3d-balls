@@ -1,33 +1,17 @@
-# Strong ε-nets for three-dimensional balls
+# Tight Bounds for Strong ε-Nets for Three-Dimensional Balls and Axis-Parallel Ellipses
 
-**Superlinear Strong ε-Nets for Three-Dimensional Euclidean Balls and Axis-Parallel Ellipses**
+[Xu Cao](mailto:x.cao@astrmira.com) (Astrmira Tech.), [Wenxuan Xiao](mailto:w.xiao@astrmira.com) (Astrmira Tech.), and [Wenrui Zhao](mailto:infinite-vector@outlook.com) (Shandong University)
 
-[Xu Cao](mailto:x.cao@astrmira.com) (Astrmira Tech.), [Wenxuan Xiao](mailto:w.xiao@astrmira.com) (Astrmira Tech.), and [Wenrui Zhao](mailto:infinite-vector@outlook.com) (Shandong University).
+[Paper (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Lean theorem map](lean/README.md) · [Exact finite checker](code/verify_grid.py)
 
-[Paper (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Lean theorem map](lean/README.md)
+A strong ε-net must choose its points from the input set. For three-dimensional Euclidean balls and planar axis-parallel ellipses, we prove that the worst-case minimum size has order **ε⁻¹ log(1/ε)**. The lower bound for balls answers [Problem 5 in Section 47.6 of the Handbook of Discrete and Computational Geometry](https://arxiv.org/pdf/1702.03676#page=21).
 
-The paper proves that for bounded open balls in three dimensions the worst-case size of a strong ε-net is at least of order ε⁻¹ log log(1/ε). The normalized lower limit has coefficient at least one when natural logarithms are used. The same construction covers planar axis-parallel ellipses and rectangles. Whether three-dimensional balls require order ε⁻¹ log(1/ε) in the primal problem remains open.
+For any fixed δ > 0, all witness balls can contain the same point, be tangent to the same line, and have radii in (1 − δ, 1). Every data point lies on the cylinder 2z = y². The planar construction uses ellipses of horizontal semiaxis one with a common lower tangent and unrestricted vertical extent. The same encoding gives the tight bound for a two-parameter family of right triangles. The selected finite trace families have VC dimension two.
 
 ## Reproduce the results
 
-| Result | Source or command |
-|---|---|
-| Primal lower limit for all sufficiently small ε | [Final real-valued theorem](lean/analysis/EpsNetsAnalysis.lean) and [finite construction](lean/EpsNets3D/ProbabilisticLimInf.lean) |
-| Original seven integer point configurations and their exact hitting numbers | [Core theorems](lean/EpsNets3D/MainTheorems.lean), [semantics over continuous balls](lean/EpsNets3D.lean), and the Lean audit below |
-| Exact three-point extremal hitting numbers on nine and ten points | [Separate Lean proof and build instructions](lean/critical/README.md) |
-| Ball traces on all nine table samples, the eleven- and twelve-point lower bounds, and the fractional matchings | `python code/verify_certificates.py` |
-| Rich-facet counting on cyclic four-polytopes and products of polygons | [Counting code](code/facet_pair_budget.py), exercised by the same Python command |
+- Run `./lean/check.ps1` with PowerShell and Lean 4.36.0 installed via elan. The [theorem map](lean/README.md) gives shell commands, the pinned Mathlib dependency and the precise quantifiers. The main theorem is [primal_tight_logarithmic](lean/analysis/EpsNetsAnalysis/TightBounds.lean).
+- Run `python code/verify_grid.py` with Python 3.10 or later. This independent check constructs the depth-one through depth-three instances with rational arithmetic, verifies every incidence and nonincidence, and enumerates all subsets of the data to test the missed-query bound. The proof for arbitrary depth is in Lean.
+- From `paper/`, run `pdflatex main.tex` until the references settle. The source includes the bibliography.
 
-Run the Python command from the repository root with Python 3.11 or later. It uses only the standard library. The Lean hitting-number proofs retain 8, 18, 33, 48, 301, 834 and 780 distinct ball traces on samples of 6, 7, 8, 9, 19, 28 and 25 points, respectively. The paper lists 19, 24, 36, 48, 310, 843 and 838. The supplementary file [extra-balls.json](code/extra-balls.json) supplies the remaining 96 rational ball witnesses. Each entry gives the sorted sample indices and five integers (D, X, Y, Z, M). The center is (X/D, Y/D, Z/D) and the squared radius is M/D². The verifier tests every point against every open ball, rejects duplicate traces, and compares the ten weighted traces printed in the appendix against the 19-point certificate. It independently enumerates all affine sphere-parameter vertices with integer determinants and compares the resulting trace sets with the witnesses. In the 25-point sample it verifies the unique coplanar quadruple. Lean separately checks all 838 distinct six-point traces and slab confinement in [BallInventory.lean](lean/EpsNets3D/BallInventory.lean). The full hitting-number proofs and the asymptotic theorem are checked in Lean.
-
-For the extremal nine- and ten-point samples, the selected 36 and 54 rational balls, respectively, give an exact three-point trace inside every four-element subset. The universal upper bound then gives H₉ = 6 and H₁₀ = 7. Separated ten-point copies force at least 7t points at threshold ε = 3/(10t). The original nine-point sample has hitting number 5. The [supplementary data](code/finite-supplement.json) give lower bounds H₁₁ ≥ 7 and H₁₂ ≥ 8 and an exact fractional matching of value 19/4 on the empty boundary traces of the nineteen-point sample.
-
-For the formal proofs, install Lean via elan and run the following from PowerShell at the repository root. The original two Lake projects pin Lean 4.36.0 and the analysis project pins Mathlib. A first build needs access to the external dependencies. To fetch precompiled Mathlib dependencies before the audit, run `lake exe cache get` from `lean/analysis/` with the pinned toolchain.
-
-```powershell
-./lean/check.ps1
-```
-
-The audit covers 19 declarations in the core project and 48 in the analysis project. The [theorem map](lean/README.md) records which geometric assumptions are explicit. [UniformSaddle.lean](lean/analysis/EpsNetsAnalysis/UniformSaddle.lean) proves the common positive rational scale for any finite boundary-avoiding real input and verifies rationality of the parameters on rational input.
-
-To rebuild the paper, run `pdflatex main.tex` from `paper/` until cross-references settle. The bibliography is included in the source.
+`SOURCE_REVISION` records the source commit or a SHA-256 fingerprint of the submission contents for a working snapshot.

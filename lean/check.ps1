@@ -1,4 +1,4 @@
-﻿# 使用同一个 Lean 4.36.0 工具链构建基础层和实数分析层。
+# 使用同一个 Lean 4.36.0 工具链构建本篇的几何层和实数分析层。
 $ErrorActionPreference = 'Stop'
 $oldToolchain = $env:ELAN_TOOLCHAIN
 $oldPath = $env:Path
@@ -42,11 +42,9 @@ try {
         }
         if ($expected -lt 1 -or $seen -ne $expected) { throw "公理清单不完整，应有 $expected 项，实际 $seen 项。" }
     }
-    Write-Output '正在构建几何与概率核心库。'
+    Write-Output '正在构建本篇的连续范围定义和强网证明。'
     Invoke-LakeChecked build
-    Invoke-AxiomAudit 'checks/Certificates.lean'
     Set-Location -LiteralPath (Join-Path $PSScriptRoot 'analysis')
-    Write-Output '正在构建实数分析推论并审计最终定理。'
     Invoke-LakeChecked build
     Invoke-AxiomAudit 'checks/Axioms.lean'
 } finally {
