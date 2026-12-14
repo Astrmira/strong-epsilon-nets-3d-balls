@@ -11,9 +11,32 @@ lake env lean checks/Axioms.lean
 
 The PowerShell script also checks that every listed declaration reports its axioms and rejects dependencies outside `propext`, `Classical.choice` and `Quot.sound`. The text of [the audit](analysis/checks/Axioms.lean) is the list of declarations.
 
-## Reading the proof
+## Theorems 1.3 and 1.4
 
-All names below lie in `EpsNets3D`. Start with [TightBounds](analysis/EpsNetsAnalysis/TightBounds.lean). The theorem `primal_tight_logarithmic` uses a supremum over nonempty finite data sets and the non-strict heaviness threshold. It gives lower and upper coefficients 1/9 and 24576 for the base-two logarithm, for every real 0 < ε ≤ 1/2. The six families are the two triangle families, general and tangent ellipses, and general and restricted balls. The choice of the finite set may depend on ε.
+Start with [StrongProfile](analysis/EpsNetsAnalysis/StrongProfile.lean) in the namespace `EpsNets3D.StrongProfile`. Here `log` is the natural logarithm. The four declarations `balls`, `ellipses`, `unit_balls` and `tangent_ellipses` each prove `Sharp Q ∧ Window Q`. The first two use the original open-range predicates from [ContinuousRanges](EpsNets3D/ContinuousRanges.lean). The last two use open unit balls containing the origin and open ellipses in the positive quadrant tangent to both coordinate axes.
+
+| Statement | Formal entry point |
+|---|---|
+| $F(1/R)/(R\ln R)\to1$ | `leading_limit balls.1`, and likewise for the other families. The upper and lower bounds in `Sharp` ensure that the extended-real supremum is finite for all large $R$. |
+| Lower bound for ranges with strictly more than the threshold count | `strict_lower balls.1` produces a nonempty finite witness for every sufficiently large real $R$ at each requested accuracy. |
+| Uniform relative estimate for $H(N,r)$ | `Sharp` gives both inequalities for every $N,r>0$ with $N/r$ above a common cutoff. The term `target N r` is $N(1-\exp(-\ln(N/r)/r))$. The extremum [H](analysis/EpsNetsAnalysis/Transversals/Alteration.lean) uses exactly $N$ sites and includes traces of size $r$. |
+| Critical fraction $1-e^{-1/c}$ | `critical_limit balls.1` accepts any sequences with $N/r\to\infty$ and $r/\ln(N/r)\to c>0$. |
+| Simultaneous lower and upper bounds | `balls.2` gives `Window`. For any accuracy and fixed positive compact interval, the choice of the sample of size $N$ precedes the universal quantifier over $r$. The minimum net may change with $r$. |
+
+### Proof dependencies
+
+The [family interface](analysis/EpsNetsAnalysis/Transversals/Profile/Family.lean) combines a halfspace lift and a realization of the switching tables. The parameter is the dimension of the lift. `coefficient_one` specializes [threshold_profile and common_sample](analysis/EpsNetsAnalysis/Transversals/Profile/Threshold.lean) at dimension four. The explicit map `triple` identifies the three indexed real coordinates used for the unit balls with the triples in the original open-ball predicate. `open_iff` verifies the test on each point.
+
+| Paper | Lean modules under `analysis/EpsNetsAnalysis/Transversals` |
+|---|---|
+| Section 7. Shallow traces and upper bounds | [Shallow/Lifts](analysis/EpsNetsAnalysis/Transversals/Shallow/Lifts.lean), [Profile/Upper](analysis/EpsNetsAnalysis/Transversals/Profile/Upper.lean), [Profile/Limit](analysis/EpsNetsAnalysis/Transversals/Profile/Limit.lean) |
+| Section 8. Table estimates | [Mix/Moments](analysis/EpsNetsAnalysis/Transversals/Mix/Moments.lean), [Mix/AllInputs](analysis/EpsNetsAnalysis/Transversals/Mix/AllInputs.lean), [Mix/Dense](analysis/EpsNetsAnalysis/Transversals/Mix/Dense.lean), [Mix/Sparse](analysis/EpsNetsAnalysis/Transversals/Mix/Sparse.lean) |
+| Section 9. Geometric realization | [Sphere/Tables](analysis/EpsNetsAnalysis/Transversals/Sphere/Tables.lean), [Wire/Oval](analysis/EpsNetsAnalysis/Transversals/Wire/Oval.lean). Lean uses the general geometric construction. The paper also supplies a direct rational realization in three and two dimensions, checked on finite tables in [verify_switches.py](../code/verify_switches.py). |
+| Section 10. Limits and common sample | [Sample/Mesh](analysis/EpsNetsAnalysis/Transversals/Sample/Mesh.lean), [Sample/Critical](analysis/EpsNetsAnalysis/Transversals/Sample/Critical.lean), [Sample/Lower](analysis/EpsNetsAnalysis/Transversals/Sample/Lower.lean) |
+
+## Theorems 1.1 and 1.2
+
+All names below lie in `EpsNets3D`. Start with [TightBounds](analysis/EpsNetsAnalysis/TightBounds.lean). The theorem `primal_tight_logarithmic` uses a supremum over nonempty finite data sets and the non-strict heaviness threshold. It gives lower and upper coefficients 1/9 and 24576 for the base-two logarithm, for every real 0 < ε ≤ 1/2. The six families are the two triangle families, general and fixed-horizontal-semiaxis ellipses, and general and restricted balls. The choice of the finite set may depend on ε. The common-line ball construction and the fixed-horizontal-semiaxis ellipse construction have different hypotheses from the two restricted asymptotic results above.
 
 | Mathematical step | Lean declarations |
 |---|---|

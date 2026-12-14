@@ -2,3 +2,4 @@ module
 
 public import EpsNetsAnalysis.TightBounds
 public import EpsNetsAnalysis.RationalWitness
+public import EpsNetsAnalysis.StrongProfile

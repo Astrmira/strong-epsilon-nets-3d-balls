@@ -7,7 +7,7 @@
 \fi
 \usepackage[margin=1in,letterpaper]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
-\usepackage{booktabs,array,microtype,xcolor}
+\usepackage{booktabs,array,microtype,xcolor,tikz}
 \usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=green!40!black,urlcolor=blue!65!black]{hyperref}
 \emergencystretch=1.5em
 
@@ -32,10 +32,11 @@
 \newcommand{\powr}{\operatorname{pow}}
 \newcommand{\bits}{\mathcal D}
 \newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
 
 \title{\textbf{Tight Bounds for Strong $\varepsilon$-Nets for\\Three-Dimensional Balls and Axis-Parallel Ellipses}}
 \author{Xu Cao\\{\small Astrmira Tech.}\\{\small\href{mailto:x.cao@astrmira.com}{\nolinkurl{x.cao@astrmira.com}}} \and Wenxuan Xiao\\{\small Astrmira Tech.}\\{\small\href{mailto:w.xiao@astrmira.com}{\nolinkurl{w.xiao@astrmira.com}}} \and Wenrui Zhao\\{\small Shandong University}\\{\small\href{mailto:infinite-vector@outlook.com}{\nolinkurl{infinite-vector@outlook.com}}}}
-\hypersetup{pdftitle={Tight Bounds for Strong Epsilon-Nets for Three-Dimensional Balls and Axis-Parallel Ellipses},pdfauthor={Xu Cao, Wenxuan Xiao, Wenrui Zhao}}
+\hypersetup{pdftitle={Tight Bounds for Strong Epsilon-Nets for Three-Dimensional Balls and Axis-Parallel Ellipses},pdfauthor={Xu Cao, Wenxuan Xiao, Wenrui Zhao},pdfsubject={The leading constant one and the critical threshold profile},pdfkeywords={strong epsilon-nets, Euclidean balls, axis-parallel ellipses, shallow traces, threshold profile}}
 \date{}
 
 \begin{document}
@@ -43,18 +44,22 @@
 \maketitle
 
 \begin{abstract}
-How many points of a finite set in three dimensions are needed to hit every ball containing at least an $\varepsilon$ fraction of the set?
-We prove that the worst-case minimum is $\Theta\!\left(\frac{1}{\varepsilon}\log\frac{1}{\varepsilon}\right)$, answering Open Problem 5 in Chapter 47 of the Handbook of Discrete and Computational Geometry.
+How many points of a finite set in three dimensions must one select to hit every ball containing at least an $\eps$ fraction of the set?
+We prove that the worst-case minimum is asymptotic to $\eps^{-1}\ln(1/\eps)$, answering Problem~5 in Chapter~47 of the \emph{Handbook of Discrete and Computational Geometry}.
+The same leading constant holds for planar axis-parallel ellipses.
 
-For every $0 < \varepsilon \le 1/2$, we obtain the lower bound $\frac{\log_2(1/\varepsilon)}{9\varepsilon}$. It holds even when all the balls contain a common point, are tangent to a common line, and have radii in $(1-\delta, 1)$ for any fixed $\delta > 0$.
-The input points lie on a parabolic cylinder.
-We obtain the same tight bound for planar axis-parallel ellipses with a common lower tangent and horizontal semiaxis one, and for a two-parameter family of right triangles.
+For $N$ sites and an integer threshold $r$, put $R=N/r$.
+As $R\to\infty$, the worst-case minimum is
+$(1+o(1))N(1-\exp(-\ln R/r))$.
+When $r/\ln R\to c>0$, the limiting fraction is $1-e^{-1/c}$.
+A single sample attains the asymptotic bound throughout any prescribed compact interval of positive ratios.
+We obtain the lower bounds using digit permutations realized by open unit balls containing the origin or by ellipses tangent to both coordinate axes.
 
-The construction realizes the dual dyadic rectangle system of Pach and Tardos as a primal system of geometric ranges.
-An additive encoding of one coordinate and a multiplicative encoding of the other give a strict separation between incidences and nonincidences.
-This separation survives a squaring map in the plane and a lift to three dimensions.
-The finite trace families witnessing the lower bounds have VC dimension two.
-We give explicit dyadic coordinates and Lean 4 proofs of the bounds.
+A separate dyadic construction gives the explicit lower bound $\log_2(1/\eps)/(9\eps)$ for every $0<\eps\le1/2$.
+The balls may contain a common point, be tangent to a common line and have radii arbitrarily close to one, with the sites on a parabolic cylinder.
+The same construction applies to ellipses with a fixed horizontal semiaxis and to right triangles.
+Its finite trace systems have VC dimension two.
+We include Lean~4 proofs and exact finite checks.
 \end{abstract}
 
 
@@ -63,7 +68,10 @@ We give explicit dyadic coordinates and Lean 4 proofs of the bounds.
 Suppose that every ball in a family contains the point $(0,0,1)$.
 One point then suffices to hit the entire family.
 What happens if we are given a finite set $P$ and must choose the hitting points from $P$?
-We show that even for balls of almost the same radius, all tangent to the same line, this restriction can force the largest possible order of growth allowed by the $\eps$-net theorem.
+Even for balls of almost the same radius, all tangent to the same line, this restriction can force the largest possible order of growth allowed by the $\eps$-net theorem.
+We determine the leading constant for general balls and for unit balls containing the origin.
+We also determine how the answer changes when we specify the number of input points.
+For example, if each heavy ball must contain at least $\lceil\ln N\rceil$ of the $N$ sites, the worst case requires selecting about $63.2\%$ of them.
 
 For a range family $\mathcal F$ on a space $X$, a nonempty finite set $P\subset X$, and $0<\eps\le 1$, a \emph{strong $\eps$-net} is a subset $S\subseteq P$ such that
 \[
@@ -90,7 +98,7 @@ then has the trace of $\langle u,x\rangle>b$ for sufficiently large $t$.
 In dimension three, halfspaces admit linear nets~\cite{MSW90,PR08}.
 Mustafa and Varadarajan~\cite[Section~47.6, Problem~5]{MV17} asked for the full logarithmic lower bound for balls in this intermediate dimension.
 
-\subsection{Main results}
+\subsection{Finite bounds and geometric restrictions}
 
 Let $\B_3$ denote the family of Euclidean balls in $\R^3$ and let $\E_{\rm axis}$ denote the interiors of axis-parallel ellipses in $\R^2$.
 
@@ -136,12 +144,86 @@ The radius window can be fixed before choosing $\eps$.
 The construction uses varying radii, and the vertical semiaxes in~\eqref{eq:ellipse-intro} can grow with the depth.
 The VC dimension assertion concerns the selected finite traces. For example, the full family of balls in $\R^3$ has VC dimension four~\cite{MV17}.
 
+\subsection{The leading constant and the threshold profile}
+
+Let $\mathcal U$ be the open unit balls in $\R^3$ containing the origin.
+Let $\E_+$ be the open ellipses
+\[
+       \left(\frac{x-A}{A}\right)^2+\left(\frac{y-B}{B}\right)^2<1,
+       \qquad A,B>0 .
+\]
+Their interiors lie in the positive quadrant and their boundaries are tangent to both axes.
+Both semiaxes may vary. We write $\ln$ for the natural logarithm.
+
+\begin{theorem}[Leading constant]\label{thm:lead}
+For each $\mathcal F\in\{\B_3,\E_{\rm axis},\mathcal U,\E_+\}$,
+\[
+            \lim_{R\to\infty}\frac{F_{\mathcal F}(1/R)}{R\ln R}=1 .
+\]
+The lower bound holds even for strict heaviness, with more than $|P|/R$ sites.
+\end{theorem}
+
+For integers $1\le r\le N$ define
+\[
+ H_{\mathcal F}(N,r)=\max_{|P|=N}\tau_{\mathcal F}(P,r/N).
+\]
+Thus a trace of exactly $r$ sites must be hit. The maximum exists because the possible minima are integers between zero and $N$.
+
+\begin{theorem}[Threshold profile]\label{thm:profile}
+For each family in Theorem~\ref{thm:lead}, uniformly as $R=N/r\to\infty$,
+\begin{equation}\label{eq:profile}
+ H_{\mathcal F}(N,r)=(1+o(1))\,N\bigl(1-\exp(-\ln R/r)\bigr).
+\end{equation}
+For each fixed $0<c_1\le c_2<\infty$ there are sets $P_N$ of exactly $N$ sites for which the same asymptotic formula holds with $\tau_{\mathcal F}(P_N,r/N)$ on the left, simultaneously for all integers $r$ satisfying
+\begin{equation}\label{eq:window}
+              c_1\le r/\ln(N/r)\le c_2 .
+\end{equation}
+\end{theorem}
+
+In the simultaneous assertion we choose $P_N$ before $r$. The net itself may depend on $r$.
+Outside this window the pointwise lower bound permits the sample to depend on the threshold.
+For $r/\ln R\to c\in(0,\infty)$, division by $N$ gives the curve in Figure~\ref{fig:profile}.
+At the two extremes the answer is asymptotic to $N$ if $r=o(\ln R)$ and to $R\ln R$ if $\ln R=o(r)$.
+The relative error in~\eqref{eq:profile} matters in the latter regime because the selected fraction tends to zero.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=2.38cm,y=3.55cm,font=\small]
+  \foreach \v in {0.25,0.5,0.75,1} {
+    \draw[black!12] (0,\v)--(4.5,\v);
+    \node[left] at (0,\v) {$\v$};
+  }
+  \draw[->] (0,0)--(4.73,0) node[right] {$c$};
+  \draw[->] (0,0)--(0,1.14) node[above] {$H_{\mathcal F}/N$};
+  \foreach \v in {1,2,3,4} {
+    \draw (\v,0)--(\v,-.018) node[below] {$\v$};
+  }
+  \draw[black!55,dashed,thick] (0,1)--(1,1) plot[domain=1:4.5,samples=85] (\x,{1/\x});
+  \draw[blue!60!black,very thick] (0,1)--(.08,1) plot[domain=.08:4.5,samples=125] (\x,{1-exp(-1/\x)});
+  \draw[black!55,dotted,thick] (1,0)--(1,.63212);
+  \fill[blue!60!black] (1,.63212) circle(2pt);
+  \draw[blue!60!black] (1,.63212)--(.77,.45) node[below] {$1-e^{-1}$};
+  \draw[black!55,dashed,thick] (2.28,.94)--(2.63,.94);
+  \node[anchor=west] at (2.7,.94) {$\min\{1,1/c\}$};
+  \draw[blue!60!black,very thick] (2.28,.77)--(2.63,.77);
+  \node[anchor=west] at (2.7,.77) {$1-e^{-1/c}$};
+\end{tikzpicture}
+\caption{The solid curve gives the limiting worst-case fraction for $r/\ln R\to c>0$.
+The dashed bound follows by taking the smaller of $N$ and the unrestricted asymptotic net size, then dividing by $N$.}
+\label{fig:profile}
+\end{figure}
+
+The geometric restrictions in Theorem~\ref{thm:restricted} and Theorem~\ref{thm:lead} serve different purposes.
+The former controls the VC dimension of the witness traces, their coordinate complexity and their common tangencies.
+For the leading constant we allow the centers of the unit balls to vary freely subject to containing the origin, and we let the two semiaxes of a quadrant ellipse vary together with its center.
+We make no coefficient-one assertion for $\B_\delta^*,\E^*,\T$ or $\T^*$.
+
 \paragraph{A consequence for piercing.}
 The point $(0,0,1)$ is off the cylinder and hits \emph{every} member of $\B_\delta^*$.
 Thus the same range family has weak nets of size at most one on every input, while its strong nets have worst-case size of order $\eps^{-1}\log(1/\eps)$.
 Even the finite list of ball queries in Theorem~\ref{thm:restricted} exhibits this difference.
 
-\subsection{Where the logarithm comes from}
+\subsection{Where the logarithm and its coefficient come from}
 
 The distinction between two ways of using rectangles is central.
 For axis-parallel rectangles in the plane with data points in the plane, the optimal order is
@@ -179,11 +261,22 @@ Alon~\cite{Alo12} established a superlinear lower bound for lines in the plane.
 Balogh and Solymosi~\cite{BS18} developed a container argument for point--line configurations, and Hoshen and Samotij~\cite{HS26} obtained the full logarithmic lower bound for lines for arbitrarily small $\eps$.
 On a finite set, any line trace can be realized by a sufficiently long, thin ellipse aligned with that line. This observation allows a different orientation for each ellipse. In~\eqref{eq:ellipse-intro} every ellipse has the same axes of symmetry up to translation, and one of its semiaxes is fixed.
 
+\paragraph{From the order to the coefficient.}
+In the second construction a query follows a sequence of digit permutations.
+At each step it can collect an interval of labels missed by a candidate net.
+On a full table it collects enough labels to give the coefficient one.
+For the critical regime we retain a sparse subset of labels, so a path can cross empty positions without hitting a selected point.
+The reward per retained position is controlled by $1/\ln(1/p)$ when a fraction $p$ of the retained labels is omitted.
+Solving $1/\ln(1/p)=c$ for the omitted fraction gives $p=e^{-1/c}$.
+
 \paragraph{Guide to the proof.}
 Section~\ref{sec:grid} gives the combinatorial lower bound, including the choice of depth for every real threshold.
 Section~\ref{sec:encoding} proves the common separation inequalities and treats the triangles.
 Sections~\ref{sec:ellipses} and~\ref{sec:balls} give the two quadratic realizations.
-Section~\ref{sec:end} completes the estimates.
+Section~\ref{sec:end} completes the finite estimates.
+Section~\ref{sec:upper} proves both asymptotic upper bounds.
+Sections~\ref{sec:switch} and~\ref{sec:intervalgeom} construct and realize the switching tables.
+Section~\ref{sec:limits} uses them for the two lower bounds and the common sample.
 Appendices~\ref{app:bits} and~\ref{app:lean} detail the coordinate bounds and the Lean formalization.
 
 \section{A dyadic incidence system}\label{sec:grid}
@@ -616,7 +709,7 @@ No data point lies on a query sphere.
 The two strict signs following Lemma~\ref{lem:scale} establish the equivalence in~\eqref{eq:faithful} and exclude equality. Lemma~\ref{lem:restrictions} establishes the restrictions on every query.
 \end{proof}
 
-\section{Completing the bounds and further questions}\label{sec:end}
+\section{Completing the finite bounds}\label{sec:end}
 
 \begin{proof}[Proof of Theorems~\ref{thm:main} and~\ref{thm:restricted}]
 Choose $d$ by Proposition~\ref{prop:transfer}.
@@ -642,21 +735,625 @@ The $\eps$-net theorem~\cite{HW87} gives the asserted upper bounds with an absol
 \paragraph{The role of the two scales.}
 The planar encoding uses a large range of vertical semiaxes. The lift converts their reciprocals into small differences between center heights.
 For a fixed table one may shrink the radius window as far as desired by reducing $\tau$.
-Setting $\tau=0$ would collapse all the data points in~\eqref{eq:lift} and annihilate the factor in~\eqref{eq:power}. Thus the proof supplies no equal-radius realization.
-Similarly, the construction gives no lower bound of logarithmic order for ellipses of fixed aspect ratio.
+Setting $\tau=0$ would collapse all the data points in~\eqref{eq:lift} and annihilate the factor in~\eqref{eq:power}.
+The equal-radius construction in Section~\ref{sec:intervalgeom} uses a different sample.
+Both ellipse constructions allow unbounded aspect ratios.
 
-\paragraph{Dependence on the input.}
-Our witness has $\Theta(\eps^{-1}\log(1/\eps))$ points, with depth chosen for the specified threshold.
-How large a range of thresholds can one finite set of $N$ points support simultaneously?
-For instance, one can ask for a lower bound of the same order throughout
-$[c\log N/N,1/4]$ with an absolute $c>0$ for arbitrarily large $N$.
-The lower endpoint allows for the trivial upper bound $N$.
-This asks for a uniform version of the construction in the spirit of Problem~6 of~\cite[Section~47.6]{MV17}.
+\section{Sharp upper bounds from shallow traces}\label{sec:upper}
+
+The two lifts
+\[
+       x\longmapsto (x,\|x\|^2),\qquad (x,y)\longmapsto(x,y,x^2,y^2)
+\]
+send each ball test and each axis-parallel ellipse test, respectively, to a halfspace test in $\R^4$.
+We use all halfspaces in this space for the upper bounds.
+On a list of points, a trace is the set of positions that satisfy the test, even if sites repeat.
+
+\begin{lemma}\label{lem:shallow}
+For $m\ge 5$ positions in $\R^4$ and $1\le k\le m$, the number of distinct halfspace traces of size at most $k$ is $O(m^2k^2)$.
+Moreover, one can choose $O(m^2k^2)$ subsets of exactly $k$ positions such that every trace of size at least $k$ contains one of them.
+\end{lemma}
+\begin{proof}
+Choose one strict separating test per trace, displacing each boundary slightly as needed.
+Perturb all positions to general position while preserving this finite list of strict signs.
+On the new points, tilt a separating hyperplane slightly to make the projections distinct, then translate it to reduce any heavy trace to size $k$.
+The resulting subsets are indexed by the original positions, proving the second assertion once we bound the number of shallow traces on the perturbed points.
+
+Fix a trace and orient each affine evaluation on the $m$ points by its required sign.
+In the five-dimensional coefficient space the cone of nonnegative signed evaluations has interior.
+It contains no line since the points affinely span $\R^4$.
+The sum of all signed evaluations is positive on every nonzero vector of the cone.
+Its level set at one cuts out a compact polytope.
+At a vertex at least four linearly independent evaluations are tight, and general position permits only four.
+We obtain an oriented hyperplane through four points with at most $k$ on its strictly positive side.
+It accounts for at most $2^4$ traces by assigning the boundary points.
+
+Retain each point independently with probability $p=1/(2k)$ as in the sampling argument of Clarkson and Shor~\cite{CS89}.
+For each such oriented hyperplane, the probability of retaining its four contacts and no point on its positive side is at least $p^4(1-p)^k\ge p^4/2$.
+On $z\ge5$ retained sites the successful hyperplanes support distinct facets of a simplicial four-polytope.
+Its face numbers satisfy $f_2=2f_3$ and $f_0-f_1+f_2-f_3=0$, hence $f_3=f_1-f_0\le\binom z2$.
+For $z=4$ there are at most two orientations and for $z<4$ none.
+The expected number of successes is therefore at most $\binom m2p^2$.
+Dividing by $p^4/2$ and allowing the boundary choices gives the bound.
+\end{proof}
+
+\subsection{A net independent of the number of sites}
+
+Write $L=\ln R$ and take $R$ sufficiently large.
+We first reduce an arbitrary input to a list of $m=\ceil{1024RL^3}$ positions.
+We claim that every halfspace of mass at least $1/R$ under the uniform input measure can be made to contain at least
+\[
+             k=\ceil{(1-1/L)m/R}
+\]
+of these positions simultaneously.
+
+Draw two independent lists of length $m$ with replacement.
+If the first fails, choose a failing heavy trace using that list alone.
+Its count on the second has mean $\mu\ge m/R$ and variance at most $\mu$.
+By Chebyshev's inequality it is at least $(1-1/(2L))m/R$ with probability at least $1-4L^2/\mu\ge1/2$.
+For counts $a_1,a_2$ satisfying both deviations, their sum $u$ is at least $m/(2R)$ and $a_2-a_1\ge u/(4L)$.
+
+Independently swapping the two entries at each paired position preserves the joint law.
+With the original lists fixed, the difference for any fixed trace is a sum of at most $u$ independent fair signs.
+Its probability of reaching $u/(4L)$ is at most $\exp(-u/(32L^2))$, by the exponential moment bound $\cosh t\le e^{t^2/2}$.
+The VC dimension is at most five, so the two lists together admit $O(m^5)$ traces by the Sauer--Shelah lemma~\cite{Sau72,She72}.
+Thus the first list fails with probability at most
+\[
+             O(m^5)\exp(-m/(64RL^2))=o(1).
+\]
+Fix a successful list.
+
+Apply Lemma~\ref{lem:shallow} to this list.
+Its covering collection of $k$-subsets has size $O(m^2k^2)=O(R^2 L^{12})$.
+Make $\ceil{(m/k)(L+12\ln L)}$ independent uniform draws from the list.
+Each specified subset is missed with probability at most $e^{-L}L^{-12}$.
+The expected number missed is $O(R)$, so we can repair one choice by adding $O(R)$ positions.
+Identifying repeated sites only decreases the size.
+This proves, for all four families,
+\begin{equation}\label{eq:upper-free}
+               F_{\mathcal F}(1/R)\le R\bigl(\ln R+O(\ln\ln R)\bigr).
+\end{equation}
+The repair saves one power of $R$ in the miss probability required of the random sample.
+
+\subsection{An integer threshold on a prescribed sample}
+
+Now take $R=N/r$, $x=L/r$ and $f(x)=1-e^{-x}$.
+If $r>L^2$, then $x<1/L$ and $f(x)\ge x/(1+x)$.
+Equation~\eqref{eq:upper-free} bounds $H_{\mathcal F}(N,r)/N$ by $(1+O(\ln L/L))f(x)$.
+For $r\le L^2$ the lemma gives $J=O(N^2r^2)$ subsets of size $r$ refining all heavy traces of the original lifted sample.
+Keep each site independently with probability $p=\exp(-(1+\sigma)x)$, where $\sigma=10\ln L/L$.
+Delete one marked site from every fully retained subset.
+The complement of the survivors hits every heavy trace, and
+\[
+ \frac{H_{\mathcal F}(N,r)}{N}
+ \le 1-p+\frac{Jp^r}{N}
+ \le (1+\sigma) f(x)+O(r^3 L^{-10}).
+\]
+Here concavity gives $f((1+\sigma)x)\le(1+\sigma)f(x)$.
+Since $f(x)\ge1/(L+1)$ in this case, the relative error is again $O(\ln L/L)$.
+This proves the upper bound in Theorem~\ref{thm:profile} for every integer threshold as $N/r\to\infty$.
+
+\section{Queries on a table of digit permutations}\label{sec:switch}
+The lower bounds use a common combinatorial construction.
+The dense case pays for the leading constant, and the sparse case lets us prescribe the fraction of sites that a net must include.
+We first describe the two estimates, then prove them with one random construction for each choice of the parameters.
+
+Write $[m]_0=\{0,\ldots,m-1\}$ and number digit positions $1,\ldots,d$ from least to most significant.
+There are $n=m^d$ labels indexed by digit strings $h$, starting at their own addresses.
+Process digits from least to most significant.
+At step $i$ the current address is $(h_{\ge i},v_{<i})$.
+Each line with $h_{>i},v_{<i}$ fixed sends the digit $z=h_i$ to $\pi(z)=v_i$.
+On each line the permutation is the identity or a suffix move, which sends one digit $j$ to $m-1$ and shifts each larger digit down by one.
+Choosing $j=m-1$ gives the identity.
+Each position always holds one label.
+
+A query starts at $a$ and writes output $t$.
+On line $(a_{>i},t_{<i})$, writing $\alpha=a_i$, it collects
+\begin{equation}\label{eq:rule}
+ z>\alpha\quad\text{and}\quad
+ \bigl(\pi(z)=t_i\ \text{or}\ \min(\pi(z),t_i)\ge z\bigr),
+\end{equation}
+where the first inequality is compulsory in both alternatives.
+A label $h$ is on this line precisely when $h_{>i}=a_{>i}$ and $v_{<i}(h)=t_{<i}$.
+Different levels collect disjoint sets since $i$ is the highest differing input digit.
+Following the label at $\alpha$ collects nothing.
+Indeed for $z>\alpha$ the two images differ, and either $\pi(z)<z$ or $\pi(\alpha)=\alpha<z$.
+For the identity, moving from $\alpha$ to $y$ collects $(\alpha,y]$, empty for a downward move.
+
+Let $P$ be the retained labels and $S\subseteq P$ the labels omitted by a proposed net.
+Call $S$ good, $P\setminus S$ bad and the rest empty.
+Write $\Phi_S(a)$ for the largest number of good labels collected from $a$ without collecting any bad label.
+A query may collect empty labels at no cost.
+In a geometric realization we put sites only at retained labels.
+Thus the proposed net is $P\setminus S$ and a query avoiding it has trace size equal to its number of good labels.
+
+\begin{lemma}[Two switch estimates]\label{lem:switch}
+Given $\xi>0$, take an integer $K$ sufficiently large, $m=K\ceil{(\ln K)^2}$ and $\beta=\ln K/K$.
+For every sufficiently large $d$ one can fix a table with $P=[m]_0^d$ such that for every $S\subseteq P$
+\begin{equation}\label{eq:dense}
+ \sum_a \Phi_S(a)\ge ndK\big(2-(1-|S|/n)/\beta-\xi\big).
+\end{equation}
+For the sparse version fix a finite nonempty list $\mathcal S\subset(0,1)$.
+Put $v(p)=1/\ln(1/p)$ for $0<p<1$ and $L_s(p)=pv(s)+(p-s)v(s)^2$.
+For every sufficiently large $m$, put $\rho=(\ln m)^3/m$.
+For all sufficiently large $d$ there is one table and one $P$, $|P|\sim\rho n$ as $d\to\infty$, such that simultaneously for every $S\subseteq P$ and every $s\in\mathcal S$,
+\begin{equation}\label{eq:sparse}
+ \sum_{a\in S}\Phi_S(a)\ge |P|\ln n\big(L_s(|S|/|P|)-\xi\big).
+\end{equation}
+In both inequalities the table is fixed before the omitted set.
+In~\eqref{eq:sparse} we also fix $P$ before choosing a tangent from the prescribed list.
+\end{lemma}
+
+The affine functions $L_s$ describe the sparse estimate at the omission level $s$.
+In particular, if $p=|S|/|P|\ge s$, then $L_s(p)/p\ge v(s)$.
+The factor $p$ cancels when we average only over starts in $S$.
+This observation will allow us to use one sample throughout~\eqref{eq:window}.
+
+\begin{proof}
+Give each good input a finite score.
+Bad labels cannot be used as stops.
+Empty labels start with score $-\infty$ but may serve as intermediate stops.
+At an identity step write $I_{\alpha y}=(\alpha,y]$ if $\alpha<y$ and $\varnothing$ otherwise.
+At a nonbad output $y$ update by
+\[
+ f'_y=\max_{\substack{\alpha\ \mathrm{nonbad}\\I_{\alpha y}\ \mathrm{contains\ no\ bad\ label}}}
+       \bigl(f_\alpha+\#\{\mathrm{good\ labels\ in\ }I_{\alpha y}\}\bigr).
+\]
+Here positions refer to the current line.
+Later we also use steps on which a path can only follow its label.
+This transports the state and score without a gain.
+At specified block boundaries reset every empty position to $-\infty$.
+The states themselves always travel with their labels.
+These rules only restrict the available queries.
+A path retains its unread input digits and its already written output digits, so it specifies a query from its starting address.
+By disjointness of the collections its accumulated gain is the number of good labels collected.
+A good label can always follow itself, hence its own score never decreases.
+We count total gain by summing final minus initial scores over good labels.
+
+\paragraph{A common probability estimate.}
+First take $L$ successive identity layers with independent, identically distributed input states and an arbitrary prescribed score at each position if good.
+Before any step, the state and score pairs at distinct inputs of a single line are independent.
+Their predecessor sets have different values of the digit about to be read.
+This argument makes no independence assertion about two outputs of that line.
+
+Condition on the endpoint being nonbad.
+Consider $J$ distinct predecessors, none equal to the endpoint.
+For a threshold $t$ let $u_i$ be the probability of reaching the translated threshold at predecessor $i$, conditional on that predecessor being nonbad.
+Suppose each successful transition event has probability at least $2u_i/J$, with pairwise intersections bounded by $u_i u_j$.
+With $\omega=1/(100m^4)$ put $\psi(u)=\min(u/\omega,1)$.
+For $a=J^{-1}\sum_i u_i$ and success count $Z$,
+\[
+ \mu=\mathbb{E}Z\ge2a,\qquad
+ \mathbb{E}Z^2\le\mu+J^2a^2,\qquad
+ \Pr(Z>0)\ge\frac{2a}{1+J^2a/2}\ge\min(\omega,a).
+\]
+Here Cauchy--Schwarz gives $\Pr(Z>0)\ge\mu^2/\mathbb E Z^2$ for $\mu>0$.
+The last inequality follows by treating $a\le\omega$ and $a\ge\omega$ separately, using $J^2\omega\le2$ and monotonicity.
+The zero case is immediate.
+Thus $\psi(\Pr(Z>0))\ge \psi(a)\ge J^{-1}\sum_i \psi(u_i)$ by concavity.
+The intervals for two transitions can overlap.
+Dropping their interval conditions leaves just the two nonbad, high-score events, independent of each other and of the endpoint state.
+This gives the stated intersection bound.
+
+\paragraph{Dense inputs.}
+Each position is good with probability $p$ and otherwise bad.
+Write $x=(1-p)/\beta$.
+When $x>2$ monotonicity suffices.
+Otherwise choose $0<\delta<1/10$,
+\[
+ J=\floor{\delta K},\qquad M=\floor{(1-\delta)(2-x)K}.
+\]
+If $M<J$, then $2-x=O(\delta)$ and zero gain suffices.
+Otherwise use predecessors $\alpha=(y-l)\bmod m$, $M-J<l\le M$.
+Given a good endpoint, a forward move needs the predecessor and $l-1$ intervening positions to be good, giving the factor $p^l$ and translation $l$.
+A wrap needs only the predecessor to be good, giving factor $p$ and translation zero.
+Since $\ln(1-x\beta)\ge-x\beta-O(\beta^2)$ uniformly on $[0,2]$ and $x(2-x)\le1$, $p^M\ge K^{-1+\delta-o(1)}\ge2/J$.
+The common estimate applies.
+Averaging over $y$ gives mean translation $l(1-l/m)$, hence at least $g=(M-J)(1-2K/m)$.
+
+\paragraph{Sparse inputs.}
+The probabilities of good, bad and empty are $\theta p,\theta(1-p),1-\theta$, where $\rho/2\le\theta\le2\rho$.
+Write $a_0=1-\theta+\theta p$.
+Only $L_s(p)>0$ needs attention, whence $p>s/(1+\ln(1/s))$.
+Let $G,D_0$ be the score tails given nonbad and good, respectively.
+Change the label at the position in question from empty to good, keeping all other initial states fixed.
+Every previously available path remains available and its reward can only increase.
+Conditioning on the two possible nonbad states therefore gives $(\theta p/a_0)D_0\le G\le D_0$.
+The second derivative of $pv(p)$ is $(v(p)^2+2v(p)^3)/p>0$, and its tangent at $s$ is $L_s$.
+Since $p(v(s)+v(s)^2)\ge L_s(p)$ as well, we may use the capped value below.
+\[
+ \begin{gathered}
+ V=\min(v(p),v(s)+v(s)^2),\qquad pV\ge L_s(p),\\
+ q=\floor{(1-\delta)V\ln m},\quad M=\floor{q/\theta},\quad J=\floor{M/\ln m}.
+ \end{gathered}
+\]
+At $p=1$ use the finite cap.
+For the same circular predecessors as before, require a nonwrapping interval to have precisely $q$ good labels and all others empty.
+The predecessor's nonbad probability cancels the endpoint conditioning.
+The success probability is
+\[
+ G_\alpha(t-q)\binom lq\theta^q(1-\theta)^{l-q}p^q.
+\]
+Indeed the interval includes $y$ and excludes $\alpha$.
+Its specified pattern already implies that $y$ is nonbad, so the conditioning divisor $a_0$ cancels the nonbad factor at $\alpha$.
+Here $q=\Theta_s(\ln m)$, $l\theta=q+O_s(1)$ and $q^2/l+l\theta^2=o(1)$.
+Expanding the falling factorial gives
+\[
+ \binom lq\theta^q(1-\theta)^{l-q}
+ =(1+o(1))\,e^{-l\theta}(l\theta)^q/q!=\Omega_s(q^{-1/2})
+\]
+by Stirling's formula.
+Also $p^q\ge m^{-1+\delta}$ and $J=\Theta_s(m/\ln^3m)$.
+Thus the factor exceeds $2/J$.
+Wrapping gives $a_0G_\alpha(t)$ with zero translation.
+For each $l$ at most $M/m$ of the endpoints wrap, so the mean translation is at least $g=q(1-M/m)$.
+
+\paragraph{Recovering actual scores.}
+In the dense case put $G=D_0$, $\theta=1$, $a_0=p$.
+In either nontrivial case $\theta p/a_0\ge\omega$ for sufficiently large radix.
+For a tail $U$ write
+\[
+ \mathcal I(U)=\int_{\mathbb R}(U(t)-\mathbf1_{t\le0})\,dt .
+\]
+Let $A_i,B_i$ be the position averages of $\mathcal I(D_0)$ and $\mathcal I(\psi(G))$ after $i$ layers.
+Only good labels enter the actual mean $A_i$.
+Each can stay at its place, so both integrands vanish sufficiently far to the left, even if empty positions can have score $-\infty$.
+They vanish sufficiently far to the right by finiteness.
+At a position with prescribed good score $f$, the initial $G$ is $(\theta p/a_0)\mathbf1_{t\le f}$, hence $A_0=B_0$.
+For a successor tail $G'_y$ the common probability estimate gives
+\[
+ \psi(G'_y(t))\ge J^{-1}\sum_l
+ \psi\bigl(G_{(y-l)\bmod m}(t-h_{yl})\bigr),
+\]
+where $h_{yl}$ is zero for a wrap and otherwise equals $l$ or $q$ in the dense or sparse case, respectively.
+Each circular offset permutes the positions on a line.
+Using $\mathcal I(U(\cdot-h))=\mathcal I(U)+h$ in the truncated tail inequality therefore gives $B_{i+1}\ge B_i+g$.
+
+Condition on a good endpoint $y$.
+If it is below threshold, a good $\alpha\ne y$ at or above threshold can supply the score whenever the remaining $m-2$ positions are nonbad.
+Thus
+\[
+ D'_{0,y}\ge D_{0,y}+(1-D_{0,y})\theta p\,a_0^{m-2}D_{0,\alpha}.
+\]
+For $d_y=D_{0,y}(t)$, summing over ordered distinct pairs on a line gives
+\[
+ \sum_{y\ne\alpha}(1-d_y)d_\alpha-(m-1)\sum_y d_y(1-d_y)
+ =\sum_{y<\alpha}(d_y-d_\alpha)^2\ge0 .
+\]
+Also $d_y(1-d_y)\ge\omega(\psi(G_y)-d_y)$ by $G_y\le d_y$, considering $d_y\le\omega$ and $d_y\ge\omega$.
+Average and integrate.
+With $c=\omega\theta p\,a_0^{m-2}$ we obtain
+\[
+ A_{i+1}\ge(1-c)A_i+cB_i,\qquad
+ A_L-A_0\ge g\left(L-\frac{1-(1-c)^L}{c}\right).
+\]
+For fixed $m$ the needed $c$ has a positive lower bound, uniform over the nontrivial parameter ranges and a fixed finite list of tangents.
+Take $1/c\le\delta L$.
+Multiplying by $\theta p$ and dividing by $L$ gives expected total gain per position per layer at least
+\[
+ K(2-x-O(\delta)),\qquad
+ \theta\ln m\,(L_s(p)-O_s(\delta))
+\]
+respectively.
+In the dense case use $p\ge1-2\beta$ when the bound is positive.
+In the sparse case use $pV\ge L_s(p)$ and $M/m=o(1)$.
+We use the same error constant for every tangent on the finite list.
+
+\paragraph{Arbitrary input patterns.}
+Partition the first $W\floor{d/W}$ layers into stages of $W$ layers, with $W$ a multiple of $L$.
+In a stage, fixing all exterior digits gives a group of $M_1=m^W$ addresses.
+A group has $W/L$ successive batches of $L$ layers each.
+In each batch, fixing the exterior of its $L$ digits gives a block of $M_0=m^L$ addresses.
+Independently in each block use the identity throughout with probability $1-\delta$.
+With probability $\delta$ choose $j$ independently and uniformly on each line, use the resulting suffix moves, and only follow labels in this block.
+Reset empty scores at each block boundary.
+The latter choice of moves contributes zero gain, costing at most another $O(\delta K)$ or $O_s(\delta\theta\ln m)$ in the positive part of the preceding bounds.
+
+Condition only on the history at the start of a stage, with the input coloring and starting scores fixed.
+At the entrance to any block the state and score pairs are independent across its $M_0$ inputs.
+Indeed the $L$ unread digits of these inputs differ.
+Each earlier random block of this stage fixes those digits, so even its common coin for choosing the type of moves belongs to only one of the corresponding predecessor sets.
+We integrate over these earlier random choices.
+Conditioning further on other intermediate scores could destroy this independence.
+
+\paragraph{Uniformity in the starting scores.}
+Fix all block moves and states.
+If $y$ is a good label, its gain is a maximum of terms $f_z-f_y+r_{zy}$ over good inputs $z$ with an allowed path to the final position of $y$.
+Here $0\le r_{zy}\le mL$ and following $y$ gives zero.
+Sort the initial scores, reduce any adjacent gap exceeding $mL$ to $mL$, and translate the minimum to zero.
+A changed positive difference decreases and a changed negative difference remains at most $-mL$.
+A changed negative term therefore cannot beat the zero term.
+Thus clipping can only decrease the measured gain.
+This argument applies unchanged to a whole group with $mW$ in place of $mL$, including the resets.
+
+For independent input pairs, draw at each position an auxiliary score with its conditional law given good, independently of the state and the other draws.
+Use an arbitrary value when good has probability zero.
+Using these scores only on good inputs reproduces the original joint law.
+Conditional on this auxiliary vector, clip all its gaps as above.
+The gain per position per layer now lies in $[0,mM_0]$.
+If the state law at every position differs from a common law by at most $u$ in total variation, couple the two inputs position by position and use the same block moves.
+The chance that any input differs is at most $M_0u$.
+Consequently the independent common-law estimate loses at most $mM_0^2u$ on this block, uniformly in the scores.
+
+\paragraph{Variance across batches.}
+For a uniform input address $X$ of a block let $Y$ be its output under the random permutation.
+Every input reaches the all-last output with probability at least $\eta=\delta m^{-L}$ by moving its current digit to the end on each visited line.
+Every realized permutation is a bijection, so the output is uniform.
+For any vector of input probabilities $p_z$ of a state, $p'_Y=\mathbb E(p_X\mid Y)$, and
+\[
+ \mathbb{E}p_X^2-\mathbb E(p'_Y)^2
+ =\mathbb E(p_X-p'_Y)^2\ge\eta\,\operatorname{Var}(p_X).
+\]
+Indeed, keeping just the all-last output bounds the loss below by $\eta$ times the mean squared distance from the constant $p'_{\rm last}$.
+Minimizing over constants gives the variance.
+Within a group the next batch repartitions the same addresses.
+The mean squares therefore telescope over batches, bounding the sum of their mean within-block variances by $1/\eta$ per state.
+If any one input probability differs from its block mean by more than $u/2$, that variance exceeds $u^2/(4M_0)$.
+Apply this to the good and retained indicators.
+Outside a fraction at most $8M_0L/(\eta Wu^2)$ of blocks every input law is within total variation $u$ of its block mean, since the bad probability is retained minus good.
+
+Write $\bar p_g,\bar\theta$ for the block means of the good and retained probabilities.
+The main terms of the two gain bounds, evaluated at these means, are
+\[
+ K\big(2-(1-\bar p_g)/\beta\big),\qquad
+ \ln m\big((v(s)+v(s)^2)\bar p_g-sv(s)^2\bar\theta\big).
+\]
+Both are affine, so the batch averages over the stage use exactly $|S|/n$ and $|P|/n$ in place of the two means.
+On exceptional blocks use zero gain, losing at most $2K$ or $O_s(\ln m)$ per position per layer.
+With $m,L$ fixed choose $u$ small and then $W$ large enough that coupling and these exceptions together cost at most $\delta K$ or $\delta\rho\ln m$, respectively.
+
+\paragraph{Regularity of the retained set.}
+For the sparse estimate we must also discard blocks with $\bar\theta\notin[\rho/2,2\rho]$.
+Draw $P$ by independent retention with probability $\rho$, independently of all moves.
+To compute the probability of this exception, fix only the permutations before the stage.
+The retained indicators $I_z$ at its start are still independent Bernoulli variables.
+For a specified block the mean used above is $\bar\theta=\sum_z a_z I_z$, where the deterministic weights sum to one and $0\le a_z\le1/M_0$.
+Indeed for fixed earlier moves within the stage the block receives $M_0$ distinct inputs, and we average this uniform measure over those moves.
+Thus
+\[
+ \operatorname{Var}(\bar\theta)\le\rho/M_0,\qquad
+ \Pr(\bar\theta\notin[\rho/2,2\rho])\le4/(\rho M_0).
+\]
+By linearity and Markov's inequality the fraction of these blocks among all complete stages is at most $\delta\rho$ with probability at least $3/4$, provided $4/(\delta\rho^2 M_0)\le1/4$.
+Impose this when choosing $L$, before $u,W$.
+The event depends only on $P$ and the permutations.
+It works for all $S$ and costs $O_s(\delta\rho\ln m)$ per position per layer on average.
+
+\paragraph{Simultaneity.}
+Fix $P,S$ and integer initial scores in $[-md,0]$ on $S$.
+In each group measure the gain $Y_j$ from scores clipped at the group entrance with gap bound $mW$.
+The previous conditional estimates apply to these fixed entrance scores.
+Pass the original, unclipped updates to the next stage.
+The true total gain dominates $\sum_jY_j$ and $0\le Y_j\le mW M_1^2$.
+Expose groups one at a time within each stage.
+Given the stage entrance the groups use disjoint random blocks, so the conditional mean $\mu_j$ given the preceding exposures equals the mean given just the stage entrance.
+Azuma's inequality~\cite{Azuma67} with at most $nd/(WM_1)$ differences gives, for $\lambda>0$,
+\[
+ \Pr\!\left(\sum_j(Y_j-\mu_j)<-\lambda nd\right)
+ \le \exp\!\left(-\frac{\lambda^2 nd}{2m^2 W M_1^3}\right).
+\]
+For fixed $P$ each address is either outside $S$ or has one of $md+1$ scores.
+The union bound over at most $(md+2)^n$ guesses tends to zero because $\ln(md+2)=o(d)$ with all earlier parameters fixed.
+In particular no conditioning on the retention event has been used.
+In the sparse case average this failure bound over $P$, then intersect the success event with retention regularity and $\bigl\lvert |P|/n-\rho\bigr\rvert\le n^{-1/4}$, the latter holding with probability tending to one.
+The intersection has positive probability.
+All choices can be made uniformly on the finite list $\mathcal S$.
+
+To sum the conditional means write $d_*=W\floor{d/W}$, $\gamma=|P|/n$ and $p_*=|S|/|P|$.
+The gain estimates apply to each group's clipped entrance scores because all bounds were uniform in those scores.
+Each complete batch covers every address once.
+Summing the affine terms and the losses over the complete stages on the regularity event gives
+\[
+ \frac{\sum_j\mu_j}{nd_*}\ge
+ \begin{cases}
+ K\big(2-(1-|S|/n)/\beta-O(\delta)\big) & \text{dense},\\
+ \ln m\big(\gamma L_s(p_*)-O_{\mathcal S}(\delta\rho)\big) & \text{sparse}.
+ \end{cases}
+\]
+In particular, the exceptional blocks are counted over all complete stages together.
+The concentration event gives actual gain at least $\sum_j\mu_j-\lambda nd$.
+In the dense case take $\lambda=\delta K$ and divide by $ndK$.
+In the sparse case take $\lambda=\delta\rho\ln m$ and divide by $|P|\ln n=nd\gamma\ln m$.
+The normalized loss from concentration is $\delta$ or $\delta\rho/\gamma$, respectively.
+Since $\gamma/\rho\to1$ in the sparse case and $d_*/d\to1$, following labels in the unused layers suffices.
+Choose $\delta$ small in terms of $\xi$ and the finite list, then the radix, $L,u,W$ in the order above, and finally $d$ large.
+The combined normalized loss is then at most $\xi$.
+
+Only now, with one successful table fixed, set the initial score at each good address $a$ to $-\Phi_S(a)$.
+This is one of the guesses because $0\le \Phi_S(a)\le md$.
+Every allowed path from $a$ ends at score at most zero, so the gain is at most $\sum_{a\in S}\Phi_S(a)$.
+In the dense case extending this sum to all addresses can only increase it.
+This proves both estimates simultaneously over their respective omitted sets.
+\end{proof}
+
+\section{Realizing the digit queries}\label{sec:intervalgeom}
+
+Here we realize the entire table by two different families of open ranges.
+The same construction will also let us place many copies of the table on one sample.
+Allow mixed radices $m_i$ and order the input addresses by their most significant differing digit.
+For an integer base $C\ge256$, set
+\[
+\begin{gathered}
+ A_z=3^z,\qquad B_1=1,\qquad B_{i+1}=16A_{m_i-1}B_i,\\
+ H_h=1+\sum_{i=1}^d A_{h_i}B_i,\qquad w_h=C^{-4H_h},
+ \qquad T(v)=\sum_{i=1}^d C^{-3A_{v_i}B_i}.
+\end{gathered}
+\]
+The weights $B_i$ grow fast enough that the highest differing input digit controls the ratio $w_h/w_a$.
+For outputs, the lowest differing digit controls the difference $T(v)-T(t)$.
+
+\begin{lemma}\label{lem:realize}
+For every table, each of $\mathcal U$ and $\E_+$ realizes all the queries of~\eqref{eq:rule} on distinct rational sites.
+All incidences and nonincidences are strict.
+\end{lemma}
+
+\begin{proof}
+For the label $h$ and query $(a,t)$ put $y=T(v(h))$, $s=T(t)$ and
+\[
+ u=w_a/16,\qquad A=\frac{2u}{1+u^2},\qquad
+ \lambda=uA,\qquad V(y)=\frac{(1-y^2,2y)}{1+y^2}.
+\]
+For the ball take the site $(w_h,V(y))$ and the center $(A,\lambda V(s))$.
+The center has squared norm $A^2+\lambda^2=2\lambda<1$, so the open unit ball contains the origin.
+For the ellipse take the site $(w_h,1+y)$ and let both the center and the pair of semiaxes equal $(A,1+s)$.
+Writing $x=w_h/A$, expand the two tests to obtain
+\[
+ U<2x-x^2,\qquad
+ U=\begin{cases}
+ (1+u^2)(1-V(y)\cdot V(s))
+ =\dfrac{2(1+u^2)(y-s)^2}{(1+y^2)(1+s^2)}
+       &\text{for the ball},\\[5pt]
+ (y-s)^2/(1+s)^2 &\text{for the ellipse}.
+ \end{cases}
+\]
+The exponents in $T$ are strictly increasing positive integers, so $0<y,s<1/4$.
+In both tests $(y-s)^2/2\le U\le4(y-s)^2$.
+
+The total contribution of digits below $i$ to $H_h$ is less than $B_i/15$.
+Consequently $H_h$ is strictly increasing, and the first coordinates distinguish all sites.
+If $h\le a$ then $x\ge8$ and neither range contains the site.
+Otherwise let $i$ be the highest differing input digit and put $z=h_i>a_i$.
+Since $A_{a_i}\le A_z/3$ and $A_z\ge3$, the difference $\Delta=H_h-H_a$ satisfies
+\[
+ 0.6A_zB_i<\Delta<1.1A_zB_i,\qquad
+ 8C^{-4\Delta}\le x\le16C^{-4\Delta}<1 .
+\]
+Equal output addresses give $U=0$ and hence membership.
+For distinct outputs let $j$ be their least differing digit and put $E=A_{\min(v_j(h),t_j)}B_j$.
+The leading term of $y-s$ has magnitude $C^{-3E}$.
+All remaining terms together have magnitude at most $2C^{-3E}/(C^3-1)$.
+It follows that
+\[
+ C^{-6E}/8\le U\le16C^{-6E},\qquad
+ 8C^{-4\Delta}\le 2x-x^2\le32C^{-4\Delta}.
+\]
+For $j<i$ we have $3E\le3B_i/16$, and for $j>i$ we have $3E\ge48A_zB_i$.
+At $j=i$, the value $3E$ is at least $3A_zB_i$ if $\min(v_i(h),t_i)\ge z$, and at most $A_zB_i$ otherwise.
+Thus $3E$ and $2\Delta$ are distinct integers.
+The base absorbs the comparison constants, so the site lies inside exactly when $3E>2\Delta$.
+This requires agreement below $i$, followed at $i$ by equality of the outputs or by $\min(v_i(h),t_i)\ge z$.
+Since $v_i(h)=\pi(z)$ on this line, the test is precisely~\eqref{eq:rule}.
+\end{proof}
+
+\paragraph{Copies and retained sites.}
+For $q>1$ prepend a new least significant digit of radix $q$ with identity permutations.
+Use the original table independently at each value of that digit.
+Setting the new input and output digits equal collects nothing at the new level.
+All later lines then belong to the indicated copy, so a query there meets no other copy.
+We may now discard all empty labels, since routing was fixed on the full table.
+We can also add arbitrarily many distinct sites outside the finite union of the listed ranges.
+Finally, strict signs let us replace each retained site by any specified number of distinct sites in a sufficiently small neighborhood, preserving every listed test.
+
+\section{The lower bounds and the common sample}\label{sec:limits}
+
+It suffices to treat $\mathcal U$ and $\E_+$, since each is contained in the corresponding unrestricted family.
+In both cases we use only the queries of Lemma~\ref{lem:realize}.
+
+\subsection{Free sample size}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lead}]
+Fix $0<\xi<1/4$ and take $K,m,\beta$ as in the dense part of Lemma~\ref{lem:switch}.
+For real $R$ sufficiently large, put
+\[
+ d=\floor{\log_m R},\qquad n=m^d,\qquad
+ q=\floor{(1-2\xi)dKR/n},\qquad M=qn .
+\]
+Use $q$ copies of the dense sample, giving $M$ sites.
+If a net selects at most $\beta n$ sites in any one copy, take $S$ to be the omitted labels there.
+By~\eqref{eq:dense}, some start $a$ has $\Phi_S(a)\ge(1-\xi)dK$.
+The corresponding query misses the entire net and contains at least
+\[
+           (1-\xi)dK\ \ge\ \frac{1-\xi}{1-2\xi}\frac{M}{R}\ >\ \frac{M}{R}
+\]
+sites. This proves the lower bound even with strict heaviness.
+Every copy therefore requires more than $\beta n$ selected sites.
+Since $n\le R$, the total is at least
+\[
+ q\beta n \ \ge\ (1-2\xi-o_R(1))\,R\ln R\,\frac{\ln K}{\ln m}.
+\]
+For each $\xi$ we may choose $K$ arbitrarily large, and $\ln K/\ln m\to1$ as $K\to\infty$.
+Taking the lower limit in $R$ first, then letting $K$ grow and $\xi$ decrease to zero, proves the claim by~\eqref{eq:upper-free}.
+\end{proof}
+
+\subsection{The critical window}
+
+\begin{proof}[Proof of Theorem~\ref{thm:profile}]
+Fix $0<c_1\le c_2<\infty$. Write $c=r/\ln R$ and $p(c)=e^{-1/c}$.
+The critical fraction of omitted sites is $p(c)$ because $v(p(c))=c$.
+Given $\eta>0$, choose a finite list $\mathcal S\subset(0,1)$ and a number $\gamma>0$ so that for every $c\in[c_1,c_2]$ some $s\in\mathcal S$ satisfies
+\[
+                p(c)<s<p(c)+\eta,\qquad v(s)>c+\gamma.
+\]
+Indeed one can choose $s$ strictly between $p(c)$ and $\min(1,p(c)+\eta)$ at each $c$.
+The two strict comparisons persist with a positive margin on a neighborhood.
+Take a finite subcover and a common smaller margin.
+
+Choose $\xi>0$ with $\xi/\min\mathcal S<\gamma/3$ and fix a sufficiently large radix $m$ for the sparse estimate~\eqref{eq:sparse}.
+For each sufficiently large $N$ set
+\[
+          d=\floor{\log_m(N/\ln N)},\qquad n=m^d .
+\]
+Take the retained labels $P$ given by the lemma, put $q=\floor{N/|P|}$ and form $q$ copies.
+Place the remaining $N-q|P|<|P|\le n=o(N)$ sites outside the listed queries.
+This entire sample is chosen before the threshold.
+Uniformly in~\eqref{eq:window}, $r\le c_2\ln N$, so $\ln R\sim\ln N\sim\ln n$.
+
+Now fix any admissible $r$ and pick $s$ from the list for its value of $c$.
+If the omitted set $S$ in a copy has density $p=|S|/|P|\ge s$, averaging~\eqref{eq:sparse} over $a\in S$ gives a missed query with at least
+\[
+ \frac{L_s(p)-\xi}{p}\ln n
+ \ \ge\ (v(s)-\xi/s)\ln n
+ \ >\ (c+\gamma/2)\ln n
+ \ >\ r
+\]
+sites, where the last comparison holds uniformly for large $N$.
+Thus every net has size at least
+\[
+        (1-s)q|P|\ \ge\ \big(1-p(c)-\eta-o(1)\big)N .
+\]
+The function $1-p(c)$ is bounded away from zero on this interval.
+Consequently the additive estimate gives arbitrary relative accuracy.
+For a sequence of errors decreasing to zero choose increasing cutoffs in $N$ beyond which the respective estimates hold.
+At each $N$ use the sample for the last cutoff reached.
+Together with Section~\ref{sec:upper} this proves the simultaneous assertion.
+
+\paragraph{The two ends of the curve.}
+If $r/\ln R\to0$, then $r=o(\ln N)$.
+For fixed $a>0$ the larger threshold $r'=\ceil{a\ln N}$ has $r'/\ln(N/r')\to a$.
+Monotonicity gives $H_{\mathcal F}(N,r)\ge H_{\mathcal F}(N,r')\ge(1-e^{-1/a}-o(1))N$.
+Let $a$ decrease to zero.
+
+If $r/\ln R\to\infty$, the dense construction for $R=N/r$ uses $M=O_{\xi,K}(R\ln R)=o(N)$ sites.
+Replace each by $k=\floor{N/M}$ distinct nearby sites and put the remainder outside all listed queries.
+Project any net back onto the original sites whose copies it meets.
+If some table has at most $\beta n$ such sites, the dense argument supplies a missed query with at least
+\[
+          \frac{1-\xi}{1-2\xi}\,\frac{kM}{N}\,r > r
+\]
+sites for all large $N$, since $kM/N\to1$.
+Hence the original lower estimate $q\beta n$ still applies.
+Taking the same limits gives the required lower bound because $N(1-e^{-\ln R/r})\sim R\ln R$.
+
+Every sequence with $N/r\to\infty$ has a subsequence along which $r/\ln R$ tends to zero, to a positive finite constant, or to infinity.
+A sequence violating the relative estimate by a fixed amount would contradict one of the three cases.
+This proves uniformity in~\eqref{eq:profile}.
+\end{proof}
+
+\section{Further questions}
+
+\paragraph{Simultaneous restrictions.}
+The dyadic construction enforces the cylinder, tangency and radius restrictions of Theorem~\ref{thm:restricted} together with VC dimension two on the selected traces.
+Can one also obtain the leading constant one under all these restrictions?
+The corresponding planar question asks for horizontal semiaxis one and a common lower tangent.
+
+\paragraph{Dependence on the threshold.}
+Theorem~\ref{thm:profile} gives one sample on each fixed compact critical window.
+Can one sample of $N$ points attain the sharp asymptotic throughout a growing window, for instance for every $\ceil{\ln N}\le r\le\floor{\sqrt N}$?
+This asks for uniformity in the spirit of Problem~6 of~\cite[Section~47.6]{MV17}.
 
 \paragraph{Precision.}
-The construction uses rational inputs of polynomial bit length.
-Can the same order of growth be forced with $O(\log N)$ bits per coordinate and query parameter on an input of comparable size?
-The bit estimates below are sufficient for this particular encoding. They give no necessity statement for other encodings.
+Can the restricted witnesses of Theorem~\ref{thm:restricted} attain the same order of growth using $O(\log N)$ bits per coordinate and query parameter on an input of comparable size?
+The estimates below are sufficient for the dyadic encoding. They give no necessity statement for other encodings.
 
 \appendix
 \section{Dyadic parameters}\label{app:bits}
@@ -791,11 +1488,30 @@ Strong nets and extremal bounds &
 The finite witness theorem uses existence of a common positive scale for the lift.
 The theorem \texttt{rational\_grid} additionally verifies the explicit scale of Lemma~\ref{lem:scale}, the signs on every entry and the dyadic bounds.
 The VC dimension check applies to the selected family of distinct traces.
+
+The file \texttt{StrongProfile.lean} covers Theorems~\ref{thm:lead} and~\ref{thm:profile}.
+Its declarations lie in the namespace \texttt{EpsNets3D.StrongProfile}.
+The predicate \texttt{Sharp} gives two-sided relative bounds for both $F$ and $H$ with a common cutoff on $R$ for each accuracy.
+The predicate \texttt{Window} chooses the finite sample before quantifying over the integer threshold.
+The four specializations are \texttt{balls}, \texttt{ellipses}, \texttt{unit\_balls} and \texttt{tangent\_ellipses}.
+The theorem \texttt{leading\_limit} proves the limit of $F_{\mathcal F}(1/R)/(R\ln R)$ after excluding infinite values using the two bounds.
+The theorem \texttt{critical\_limit} deduces the limit $1-e^{-1/c}$ along arbitrary sequences satisfying the two ratio limits.
+
+The library proves a general result for families with a halfspace lift and a realization of the switching tables.
+The proof here uses its four-dimensional case, where the coefficient is one.
+The modules \texttt{Mix.Dense} and \texttt{Mix.Sparse} give the two table estimates.
+The formal proof uses a more general construction for the unit balls.
+Section~\ref{sec:intervalgeom} gives a direct rational realization for the single table needed here.
+The extremal functions use inclusive heaviness.
+For the strict lower bound, \texttt{strict\_lower} chooses $R'<R$ sufficiently close to $R$ to preserve the desired accuracy.
+Every trace with at least $|P|/R'$ sites then has strictly more than $|P|/R$ sites.
+Section~\ref{sec:limits} obtains the margin directly from the construction.
 The file \texttt{analysis/checks/Axioms.lean} lists the declarations for the axiom audit.
 The accompanying instructions describe the build and the correspondence between notation and declaration names.
 
 An independent check in \texttt{verify\_grid.py} evaluates the defining inequalities directly in rational arithmetic at depths one through three.
 It checks both signs of the incidence table, the VC dimension of the finite traces and the inequality~\eqref{eq:miss} for every candidate subset.
+The script \texttt{verify\_switches.py} checks small switching tables, including the integer signs of both geometric tests, the isolation of copies and the path scores used in Lemma~\ref{lem:switch}.
 The proof for arbitrary depth uses no output from this computation.
 
 \begin{thebibliography}{99}
@@ -810,6 +1526,11 @@ B.~Aronov, E.~Ezra, and M.~Sharir.
 Small-size $\varepsilon$-nets for axis-parallel rectangles and boxes.
 \emph{SIAM J.\ Comput.} \textbf{39}(7) (2010), 3248--3282.
 
+\bibitem{Azuma67}
+K.~Azuma.
+Weighted sums of certain dependent random variables.
+\emph{Tohoku Math.\ J.} (2) \textbf{19} (1967), 357--367, \url{https://doi.org/10.2748/tmj/1178243286}.
+
 \bibitem{BS18}
 J.~Balogh and J.~Solymosi.
 On the number of points in general position in the plane.
@@ -819,6 +1540,11 @@ On the number of points in general position in the plane.
 N.~Bus, S.~Garg, N.~H. Mustafa, and S.~Ray.
 Tighter estimates for $\varepsilon$-nets for disks.
 \emph{Comput.\ Geom.} \textbf{53} (2016), 27--35, \url{https://doi.org/10.1016/j.comgeo.2015.12.002}.
+
+\bibitem{CS89}
+K.~L. Clarkson and P.~W. Shor.
+Applications of random sampling in computational geometry, II.
+\emph{Discrete Comput.\ Geom.} \textbf{4} (1989), 387--421, \url{https://doi.org/10.1007/BF02187740}.
 
 \bibitem{HW87}
 D.~Haussler and E.~Welzl.

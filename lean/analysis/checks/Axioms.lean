@@ -40,3 +40,46 @@ open EpsNets3D
 #print axioms BinaryGrid.fine_safe
 #print axioms BinaryGrid.rational_grid
 #print axioms BinaryGrid.rational_hard
+
+-- 下面核对门槛的取整、样本和查询的量词、几何谓词及所依赖的公理。
+open EpsNets3D.Transversals
+
+#print StrongProfile.target
+#print StrongProfile.Sharp
+#print StrongProfile.Window
+#print Profile.Family
+#print Switch.tableSum
+#check Switch.Dense.switch_estimate
+#check Switch.Sparse.switch_estimate
+#check StrongProfile.open_iff
+#check StrongProfile.balls
+#check StrongProfile.ellipses
+#check StrongProfile.unit_balls
+#check StrongProfile.tangent_ellipses
+#check StrongProfile.leading_limit
+#check StrongProfile.strict_lower
+#check StrongProfile.critical_limit
+
+#print axioms Shallow.balls
+#print axioms Shallow.ellipses
+#print axioms Profile.uniform
+#print axioms Switch.Stage.moments
+#print axioms Switch.all_inputs
+#print axioms Switch.Dense.switch_estimate
+#print axioms Switch.Sparse.switch_estimate
+#print axioms Profile.open_family
+#print axioms Profile.quadrant_family
+#print axioms Profile.ellipse_family
+#print axioms Profile.threshold_profile
+#print axioms Profile.common_sample
+#print axioms StrongProfile.triple_injective
+#print axioms StrongProfile.open_iff
+#print axioms StrongProfile.open_ball_family
+#print axioms StrongProfile.coefficient_one
+#print axioms StrongProfile.balls
+#print axioms StrongProfile.ellipses
+#print axioms StrongProfile.unit_balls
+#print axioms StrongProfile.tangent_ellipses
+#print axioms StrongProfile.leading_limit
+#print axioms StrongProfile.strict_lower
+#print axioms StrongProfile.critical_limit
